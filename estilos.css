@@ -1,0 +1,35 @@
+@font-face{font-family:Anybody;font-weight:100 900;font-stretch:50% 150%;font-display:swap;src:url(fuentes/anybody.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:swap;src:url(fuentes/hanken-grotesk.woff2) format('woff2')}
+html{background:#04080d}
+section{scroll-margin-top:60px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sl-row button{border-bottom:3px solid transparent!important;color:#b9dce8}
+.sl-row button[aria-pressed=true]{border-bottom-color:#ffb02e!important;color:#fff}
+.sl-strip button{flex:1 1 0;border-bottom:5px solid #24394a!important;background:#0e1b26}
+.sl-strip button img{opacity:.55}
+.sl-strip button[aria-expanded=true]{flex-grow:5;border-bottom-color:var(--luz)!important;background:#1a2c3a}
+.sl-strip button[aria-expanded=true] img{opacity:1}
+.sl-strip button[aria-expanded=true] .sl-cap,.sl-strip button[aria-expanded=false] .abierto{display:none!important}
+body{margin:0;background:#04080d}
+a{color:#dff6ff}a:hover{color:#ffffff}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb02e;outline-offset:3px}
+@media (max-width:820px){
+.sl-only{display:none!important}
+.sl-h1{font-size:9.4vw!important;top:74px!important;left:16px!important;right:16px;text-align:center}
+.sl-info{left:16px!important;right:16px!important;top:auto!important;bottom:178px!important;width:auto!important;text-align:center!important;background:none!important;padding:0!important}
+.sl-name{font-size:9vw!important}
+.sl-dock{bottom:18px!important}
+.sl-play{flex:1 1 0;min-width:0;padding:0!important;font-size:21px!important}
+.sl-shot{height:380px!important;object-position:76% 100%!important}
+.sl-strip{flex-direction:column;height:1000px!important}
+.sl-strip img{width:100%!important;height:auto!important}
+.sl-cap{right:auto!important;top:0;display:flex;align-items:center;padding:0 16px!important;font-size:21px!important;background:none!important}
+.sl-strip button[aria-expanded=false] img{left:68%!important;width:78%!important}
+.sl-boss{aspect-ratio:1/1!important;object-position:24% 50%!important}
+.sl-bosstext{position:static!important;width:auto!important;margin-bottom:28px}
+.sl-row{display:none!important}
+.sl-foot{padding-top:380px!important;min-height:0!important}
+}
+header a{white-space:nowrap}
+@media (max-width:400px){header>div{gap:10px!important}header>div>a{font-size:15px!important}}

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escuadrón Gaviota, el juego de robots gigantes</title>
+<meta name="description" content="Pilota siete robots gigantes que se transforman y defiende Sector 7 de los zombis. Gratis durante la beta, en tu navegador.">
+<meta name="theme-color" content="#04080d">
+<link rel="canonical" href="https://dganapro.github.io/juegos/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dganapro.github.io/juegos/">
+<meta property="og:title" content="Escuadrón Gaviota, el juego de robots gigantes">
+<meta property="og:description" content="Pilota siete robots gigantes que se transforman y defiende Sector 7 de los zombis. Gratis durante la beta, en tu navegador.">
+<meta property="og:image" content="https://dganapro.github.io/juegos/img/compartir.jpg">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script src="sala.js" defer></script>
+</head>
+<body>
+<div data-ref="Root" style="position: relative; overflow-x: clip; --luz: #ff8a3c; background: #04080d; color: #dff6ff; font-family: 'Hanken Grotesk', sans-serif; font-weight: 500; font-size: 17px; line-height: 1.4">
+<header style="position: sticky; top: 0; height: 0; z-index: 9"><div style="height: 60px; box-sizing: border-box; padding: 8px clamp(16px, 2.6vw, 38px); background: #04080de6; display: flex; align-items: center; justify-content: space-between; gap: 20px">
+<a href="#sala" style="font-family: Anybody, sans-serif; font-weight: 800; font-stretch: 112%; font-size: 17px; line-height: 44px; text-decoration: none; color: #ffffff">GanaDev Games</a>
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); font-weight: 700"><a class="sl-only" href="#historia" style="line-height: 44px; text-decoration: none">Historia</a><a class="sl-only" href="#pilotos" style="line-height: 44px; text-decoration: none">Robots</a><a class="sl-only" href="#combate" style="line-height: 44px; text-decoration: none">Combate</a><a href="#entrar" style="line-height: 44px; text-decoration: none">Descargar</a><a href="https://dganapro.github.io/Juego-robots/horda/" style="line-height: 44px; padding: 0 20px; background: #ffb02e; color: #0a0d10; text-decoration: none">Jugar</a></nav>
+</div></header>
+<main>
+<section data-ref="Hero" id="sala" style="position: relative; height: 100svh; min-height: 600px; overflow: hidden">
+<canvas data-ref="Canvas" role="img" aria-label="Siete robots gigantes en una sala holográfica. El elegido se arma pieza por pieza al centro; arrastra para girarlo." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y"></canvas>
+<img hidden data-ref="Plano" src="img/firelord.webp" alt="Firelord, robot samurái carmesí" style="position: absolute; left: 50%; top: 16%; height: 62%; max-width: 90%; object-fit: contain; transform: translateX(-50%)">
+<svg data-ref="Wires" class="sl-only" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none" fill="none" stroke="#8fe6ff" stroke-width="1.4"><polyline></polyline><polyline></polyline><polyline></polyline><circle r="4" fill="#04080d"></circle><circle r="4" fill="#04080d"></circle><circle r="4" fill="#04080d"></circle></svg>
+
+<h1 class="sl-h1" style="position: absolute; left: clamp(16px, 2.6vw, 38px); top: 84px; margin: 0; font-family: Anybody, sans-serif; font-weight: 900; font-size: 3.7vw; line-height: 0.98; color: #ffffff; pointer-events: none"><span style="display: block; font-stretch: 100%">Escuadrón</span><span style="display: block; font-stretch: 139%">Gaviota</span></h1>
+
+<div class="sl-only" style="position: absolute; left: clamp(16px, 2.6vw, 38px); top: 42%; width: 268px; pointer-events: none">
+<div data-ref="TagA" style="border-top: 1.4px solid #8fe6ff; background: #04080de0; padding: 10px 14px 12px; "><strong style="display: block; color: #ffffff; font-size: 19px"><span data-sel="gunName">Katana de fusión</span></strong><span data-sel="gun">Siempre encendida, con combo de 5 golpes.</span></div>
+<div role="group" aria-label="Estadísticas" style="margin-top: 14px; background: #04080de0; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px">
+<div style="display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 15px"><span>Velocidad</span><span style="display: block; height: 10px; background: repeating-linear-gradient(90deg, #8fe6ff33 0 8px, transparent 8px 11px)"><span data-barra="0" style="display: block; height: 10px; width: 100%; background: repeating-linear-gradient(90deg, var(--luz) 0 8px, transparent 8px 11px); transition: width 0.7s"></span></span></div>
+<div style="display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 15px"><span>Blindaje</span><span style="display: block; height: 10px; background: repeating-linear-gradient(90deg, #8fe6ff33 0 8px, transparent 8px 11px)"><span data-barra="1" style="display: block; height: 10px; width: 33%; background: repeating-linear-gradient(90deg, var(--luz) 0 8px, transparent 8px 11px); transition: width 0.7s"></span></span></div>
+<div style="display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 15px"><span>Energía</span><span style="display: block; height: 10px; background: repeating-linear-gradient(90deg, #8fe6ff33 0 8px, transparent 8px 11px)"><span data-barra="2" style="display: block; height: 10px; width: 96%; background: repeating-linear-gradient(90deg, var(--luz) 0 8px, transparent 8px 11px); transition: width 0.7s"></span></span></div>
+<div style="display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 15px"><span>Espada</span><span style="display: block; height: 10px; background: repeating-linear-gradient(90deg, #8fe6ff33 0 8px, transparent 8px 11px)"><span data-barra="3" style="display: block; height: 10px; width: 100%; background: repeating-linear-gradient(90deg, var(--luz) 0 8px, transparent 8px 11px); transition: width 0.7s"></span></span></div>
+<div style="display: grid; grid-template-columns: 84px 1fr; align-items: center; font-size: 15px"><span>Armas</span><span style="display: block; height: 10px; background: repeating-linear-gradient(90deg, #8fe6ff33 0 8px, transparent 8px 11px)"><span data-barra="4" style="display: block; height: 10px; width: 74%; background: repeating-linear-gradient(90deg, var(--luz) 0 8px, transparent 8px 11px); transition: width 0.7s"></span></span></div>
+</div>
+</div>
+
+<div class="sl-info" aria-live="polite" style="position: absolute; right: clamp(16px, 2.6vw, 38px); top: 84px; width: 340px; text-align: right; pointer-events: none">
+<h2 class="sl-name" style="margin: 0; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 118%; font-size: 2.7vw; line-height: 1; color: #ffffff"><span data-sel="name">Firelord</span></h2>
+<p style="margin: 8px 0 0; font-size: 19px; color: var(--luz); font-weight: 700"><span data-sel="role">Samurái ígneo</span></p>
+</div>
+<div class="sl-only" style="position: absolute; right: clamp(16px, 2.6vw, 38px); top: 42%; width: 280px; pointer-events: none">
+<div data-ref="TagB" style="border-top: 1.4px solid #8fe6ff; background: #04080de0; padding: 10px 14px 12px; "><strong style="display: block; color: #ffffff; font-size: 19px"><span data-sel="power">Infierno carmesí</span></strong><span data-sel="powerText">Deja un rastro de fuego que quema a quien lo pisa.</span></div>
+<div data-ref="TagC" style="margin-top: 26px; border-top: 1.4px solid #8fe6ff; background: #04080de0; padding: 10px 14px 12px;"><strong style="display: block; color: #ffffff; font-size: 19px"><span data-sel="form">Jet ígneo</span></strong><span data-sel="formText">Baja en picada soltando shurikens.</span></div>
+</div>
+
+<div class="sl-dock" style="position: absolute; left: 0; right: 0; bottom: 26px; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: stretch; width: 100%; max-width: 560px; justify-content: center">
+<button type="button" data-paso="-1" aria-label="Robot anterior" style="flex: none; width: 60px; border: 1.4px solid #8fe6ff; background: #04080dcc; color: #dff6ff; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 3L6 10l7 7"></path></svg></button>
+<a class="sl-play" href="https://dganapro.github.io/Juego-robots/horda/" style="background: #ffb02e; color: #0a0d10; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 25px; line-height: 66px; padding: 0 44px; text-align: center; white-space: nowrap; text-decoration: none; box-shadow: 0 0 44px #ffb02e66">Jugar ahora</a>
+<button type="button" data-paso="1" aria-label="Robot siguiente" style="flex: none; width: 60px; border: 1.4px solid #8fe6ff; background: #04080dcc; color: #dff6ff; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 3l7 7-7 7"></path></svg></button>
+</div>
+<p style="margin: 0; font-size: 16px; text-align: center">Gratis durante la beta. En tu navegador, sin instalar. <a href="#historia" style="font-weight: 700; white-space: nowrap">Conoce la historia</a></p>
+<div class="sl-row" role="group" aria-label="Elige un robot" style="display: flex; gap: 4px 26px; justify-content: center">
+<button type="button" data-robot="0" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">TITÁN-V</button>
+<button type="button" data-robot="1" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">SR-5</button>
+<button type="button" data-robot="2" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">GV-3</button>
+<button type="button" data-robot="3" aria-pressed="true" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">Firelord</button>
+<button type="button" data-robot="4" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">TITÁN-01</button>
+<button type="button" data-robot="5" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">M-9</button>
+<button type="button" data-robot="6" aria-pressed="false" style="border: 0; background: none; padding: 0 2px; cursor: pointer; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; line-height: 40px">IGNIS-01</button>
+</div>
+</div>
+</section>
+
+<section id="historia" style="background: #04080d; overflow: hidden">
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-top: clamp(96px, 13vw, 180px); display: flex; flex-wrap: wrap; gap: 28px clamp(32px, 6vw, 96px); align-items: flex-end">
+<h2 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; flex: 1.7 1 480px; min-width: 0; font-stretch: 112%; font-size: clamp(36px, 5.5vw, 82px); line-height: 1; text-wrap: balance">Sector 7 dejó de responder</h2>
+<div style="flex: 1 1 320px; min-width: 0; font-size: 21px; line-height: 1.5; display: flex; flex-direction: column; gap: 16px"><p style="margin: 0">Primero se cortaron las radios. Después cayó la ciudad. Lo que ahora camina entre los edificios mide como una casa y llega por oleadas.</p><p style="margin: 0">Queda un escuadrón: siete máquinas que nadie más se atrevió a encender. Tú eliges cuál despierta.</p></div>
+</div>
+<div style="position: relative; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-top: 40px">
+<img loading="lazy" src="img/coloso.webp" alt="Firelord frente al Coloso, dibujado a escala como un holograma rojo que lo dobla en altura" class="sl-boss" style="display: block; width: 100%; aspect-ratio: 9 / 5; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent)">
+<div class="sl-bosstext" style="position: absolute; left: clamp(16px, 2.6vw, 38px); top: 9%; width: 400px"><h3 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 125%; font-size: clamp(34px, 4vw, 58px); line-height: 1; color: #ff6a4d">El Coloso</h3><p style="margin: 12px 0 0; font-size: 20px">Diecisiete metros. Aparece cada cinco oleadas y hay que desarmarlo por partes.</p></div>
+</div>
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-bottom: clamp(72px, 9vw, 130px); display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px 36px">
+<p style="margin: 0; border-top: 2px solid #ff5a3c; padding-top: 12px"><strong style="display: block; color: #ffffff; font-size: 21px">Maza</strong>Rota, sus golpes pierden la mitad del alcance y del daño.</p>
+<p style="margin: 0; border-top: 2px solid #ff5a3c; padding-top: 12px"><strong style="display: block; color: #ffffff; font-size: 21px">Garra</strong>Sin ella, ya no puede embestir.</p>
+<p style="margin: 0; border-top: 2px solid #ff5a3c; padding-top: 12px"><strong style="display: block; color: #ffffff; font-size: 21px">Saco</strong>Reviéntalo y se acaba la lluvia de ácido.</p>
+<p style="margin: 0; border-top: 2px solid #ff5a3c; padding-top: 12px"><strong style="display: block; color: #ffffff; font-size: 21px">Casco</strong>Sin casco, recibe un 60 % más de daño.</p>
+</div>
+</section>
+
+<section id="pilotos" style="background: #0a131c">
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-top: clamp(72px, 9vw, 130px); padding-bottom: clamp(72px, 9vw, 130px); display: flex; flex-direction: column; gap: 32px">
+<h2 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 100%; font-size: clamp(34px, 4.6vw, 68px); line-height: 1">Siete máquinas, siete pasados</h2>
+<div class="sl-strip" style="display: flex; gap: 6px; height: 580px">
+<button type="button" data-robot="0" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #ffc070; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/titan-v.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">TITÁN-V</strong><span style="display: block; margin-top: 8px; max-width: 30em">Evacuaba barrios enteros. Cuando no quedó nadie a quien llevar, tomó la espada.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">TITÁN-V</span>
+</button>
+<button type="button" data-robot="1" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #5fe8ff; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/sr5.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">SR-5 Centella</strong><span style="display: block; margin-top: 8px; max-width: 30em">Era mensajera. Nadie ha cruzado la ciudad más rápido, y nadie más logró volver.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">SR-5</span>
+</button>
+<button type="button" data-robot="2" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #7fe3ff; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/gv3.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">GV-3 Gaviota</strong><span style="display: block; margin-top: 8px; max-width: 30em">El último caza en despegar de Sector 7. Regresó caminando.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">GV-3</span>
+</button>
+<button type="button" data-robot="3" aria-expanded="true" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #ff8a3c; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/firelord.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">Firelord</strong><span style="display: block; margin-top: 8px; max-width: 30em">Una armadura ceremonial que nadie debía encender. Alguien la encendió.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">Firelord</span>
+</button>
+<button type="button" data-robot="4" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #6ff3ff; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/titan01.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">TITÁN-01</strong><span style="display: block; margin-top: 8px; max-width: 30em">Fue un buque de guerra. Cuando cayó el puerto, le pusieron piernas.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">TITÁN-01</span>
+</button>
+<button type="button" data-robot="5" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #ffb45a; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/m9.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">M-9 Valkyr</strong><span style="display: block; margin-top: 8px; max-width: 30em">Veterano de una guerra anterior. Se trajo toda la munición que sobró.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">M-9</span>
+</button>
+<button type="button" data-robot="6" aria-expanded="false" style="position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; --luz: #ff9a45; padding: 0; cursor: pointer; text-align: left; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 500; color: #ffffff; transition: flex-grow 0.5s">
+<img loading="lazy" src="img/ignis01.webp" alt="" style="position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%)">
+<span class="abierto" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 22px 20px; background: #04080de0"><strong style="display: block; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 27px; line-height: 1.15">IGNIS-01 Brasa</strong><span style="display: block; margin-top: 8px; max-width: 30em">Nació en una fundición y aprendió a pelear con lo que tenía: las manos.</span></span>
+<span class="sl-cap" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 6px; background: #04080de0; text-align: center; font-family: Anybody, sans-serif; font-weight: 700; font-stretch: 84%; font-size: 17px; white-space: nowrap">IGNIS-01</span>
+</button>
+</div>
+</div>
+</section>
+
+<section id="combate" style="background: #04080d">
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-top: clamp(72px, 9vw, 130px); padding-bottom: clamp(72px, 9vw, 130px); display: flex; flex-direction: column; gap: clamp(48px, 6vw, 88px)">
+<h2 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 112%; font-size: clamp(36px, 5.6vw, 84px); line-height: 0.98">Pelea, transfórmate, vuelve más fuerte</h2>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row; gap: 24px clamp(28px, 4vw, 64px); align-items: center">
+<img loading="lazy" src="img/escuadra.webp" alt="SR-5, Firelord y M-9 Valkyr en combate, con explosiones detrás" style="flex: 1.9 1 420px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block">
+<div style="flex: 1 1 280px; min-width: 0"><h3 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 100%; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.05">No sales solo</h3><p style="margin: 14px 0 0; font-size: 20px; max-width: 26em">Tus compañeros de escuadrón pelean a tu lado. En Windows puedes jugar con hasta tres amigos (modo en pruebas).</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row-reverse; gap: 24px clamp(28px, 4vw, 64px); align-items: center">
+<img loading="lazy" src="img/caza.webp" alt="El GV-3 en forma de caza vuela sobre la ciudad en pleno combate" style="flex: 1.9 1 420px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block">
+<div style="flex: 1 1 280px; min-width: 0"><h3 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 100%; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.05">Cambia de forma en plena pelea</h3><p style="margin: 14px 0 0; font-size: 20px; max-width: 26em">Rodéalos en moto, aplástalos en acorazado o despega y ataca desde el aire.</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row; gap: 24px clamp(28px, 4vw, 64px); align-items: center">
+<img loading="lazy" src="img/hangar.webp" alt="Hangar del juego con la lista de robots y el TITÁN-01" style="flex: 1.9 1 420px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block">
+<div style="flex: 1 1 280px; min-width: 0"><h3 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 100%; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.05">Arma tu propia máquina</h3><p style="margin: 14px 0 0; font-size: 20px; max-width: 26em">Los caídos sueltan piezas que puedes ponerte. Entre oleadas eliges una mejora y ajustas tu robot en el hangar.</p></div>
+</div>
+</div>
+</section>
+
+<section id="entrar" style="position: relative; background: #04080d">
+<img loading="lazy" src="img/ciudad.webp" alt="TITÁN-01, Firelord y GV-3 en la ciudad del juego" class="sl-shot" style="display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 100%">
+<div class="sl-foot" style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 60vh 0 0; display: flex; flex-direction: column; justify-content: flex-end">
+<div style="background: #04080dee">
+<div style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding-left: clamp(16px, 2.6vw, 38px); padding-right: clamp(16px, 2.6vw, 38px); padding-top: 30px; padding-bottom: 30px; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: center; justify-content: space-between"><h2 style="font-family: Anybody, sans-serif; font-weight: 900; color: #ffffff; margin: 0; font-stretch: 112%; font-size: clamp(32px, 4.4vw, 64px); line-height: 1">Sector 7 te espera</h2><a href="https://dganapro.github.io/Juego-robots/horda/" style="background: #ffb02e; color: #0a0d10; font-family: Anybody, sans-serif; font-weight: 900; font-stretch: 112%; font-size: 24px; line-height: 64px; padding: 0 40px; text-decoration: none">Jugar gratis</a></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px 48px">
+<p style="margin: 0"><strong style="display: block; color: #ffffff; font-size: 21px">Navegador</strong>Computador o celular en horizontal.</p>
+<p style="margin: 0"><strong style="display: block; color: #ffffff; font-size: 21px">Windows</strong>Próximamente.</p>
+<p style="margin: 0"><strong style="display: block; color: #ffffff; font-size: 21px">Android</strong>La app llegará más adelante.</p>
+<p style="margin: 0"><strong style="display: block; color: #ffffff; font-size: 21px">Más juegos</strong>Vienen nuevos juegos y promociones.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>
