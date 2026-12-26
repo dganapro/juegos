@@ -18,12 +18,13 @@
 <link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 <script src="sala.js" defer></script>
+<script src="musica.js" defer></script>
 </head>
 <body>
 <div data-ref="Root" style="position: relative; overflow-x: clip; --luz: #ff8a3c; background: #04080d; color: #dff6ff; font-family: 'Hanken Grotesk', sans-serif; font-weight: 500; font-size: 17px; line-height: 1.4">
 <header style="position: sticky; top: 0; height: 0; z-index: 9"><div style="height: 60px; box-sizing: border-box; padding: 8px clamp(16px, 2.6vw, 38px); background: #04080de6; display: flex; align-items: center; justify-content: space-between; gap: 20px">
 <a href="#sala" style="font-family: Anybody, sans-serif; font-weight: 800; font-stretch: 112%; font-size: 17px; line-height: 44px; text-decoration: none; color: #ffffff">GanaDev Games</a>
-<nav aria-label="Principal" style="display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); font-weight: 700"><a class="sl-only" href="#historia" style="line-height: 44px; text-decoration: none">Historia</a><a class="sl-only" href="#pilotos" style="line-height: 44px; text-decoration: none">Robots</a><a class="sl-only" href="#combate" style="line-height: 44px; text-decoration: none">Combate</a><a href="#entrar" style="line-height: 44px; text-decoration: none">Descargar</a><a href="https://dganapro.github.io/Juego-robots/horda/" style="line-height: 44px; padding: 0 20px; background: #ffb02e; color: #0a0d10; text-decoration: none">Jugar</a></nav>
+<nav aria-label="Principal" style="display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); font-weight: 700"><a class="sl-only" href="#historia" style="line-height: 44px; text-decoration: none">Historia</a><a class="sl-only" href="#pilotos" style="line-height: 44px; text-decoration: none">Robots</a><a class="sl-only" href="#combate" style="line-height: 44px; text-decoration: none">Combate</a><a href="#entrar" style="line-height: 44px; text-decoration: none">Descargar</a><button type="button" data-musica aria-pressed="false" aria-label="Música"><span class="mu-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mu-texto">Música</span></button><a href="https://dganapro.github.io/Juego-robots/horda/" style="line-height: 44px; padding: 0 20px; background: #ffb02e; color: #0a0d10; text-decoration: none">Jugar</a></nav>
 </div></header>
 <main>
 <section data-ref="Hero" id="sala" style="position: relative; height: 100svh; min-height: 600px; overflow: hidden">
