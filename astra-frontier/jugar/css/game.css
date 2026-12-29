@@ -151,8 +151,8 @@ body.edit #touch{z-index:2;pointer-events:none}body.edit #touch button{pointer-e
 .touch #top{top:8px;gap:12px;padding:4px 22px!important}.touch #top b{font-size:18px}.touch #top small,.touch #top span{display:none}.touch .mu{width:40px}
 .touch #hpbox{top:42px;bottom:auto;left:50%;transform:translateX(-50%);width:200px;padding:3px 14px 5px;clip-path:none}.touch #hpbox p>span:first-child{display:none}.touch #hpbox p{font-size:13px;gap:8px}.touch #hpbox b{font-size:16px}.touch #hpbox .bar{margin-bottom:2px;height:5px}.touch #hpbox p:nth-of-type(2){position:absolute;right:14px;top:3px}
 .touch #boss{top:96px;width:min(300px,34vw)}.touch #boss p{font-size:14px!important}.touch #boss .bar{height:7px}
-.touch #say,.touch #hud:has(#boss:not([hidden])) #say{top:104px;left:calc(env(safe-area-inset-left,0px) + 8px);width:min(310px,38vw);grid-template-columns:48px 1fr;gap:10px;font-size:13px;line-height:1.25}.touch #say svg{width:48px}.touch #say b{font-size:14px}
-.touch #toasts{top:100px;right:calc(env(safe-area-inset-right,0px) + 275px);font-size:14px}
+.touch #say,.touch #hud:has(#boss:not([hidden])) #say{top:88px;left:calc(env(safe-area-inset-left,0px) + 8px);width:min(310px,38vw);grid-template-columns:48px 1fr;gap:10px;font-size:13px;line-height:1.25}.touch #say svg{width:48px}.touch #say b{font-size:14px}
+.touch #toasts{top:64px;right:auto;left:50%;transform:translateX(-50%);justify-items:center;gap:2px;font-size:12px;line-height:1.1;white-space:nowrap}.touch #toasts div:nth-last-child(n+3),.touch #hud:has(#banner.show,#boss:not([hidden])) #toasts div:nth-last-child(n+2){display:none}
 .touch #hint{bottom:10px;left:calc(env(safe-area-inset-left,0px) + 24vw);transform:none;max-width:34vw}.touch #hint p{font-size:15px}
 @media(orientation:portrait){.touch #rotate{position:fixed;inset:0;z-index:9;display:grid;place-items:center;text-align:center;padding:30px;background:var(--bg);font:600 26px/1.3 "Saira Condensed",sans-serif}}
 /* menús en una pantalla baja: teléfono en horizontal */

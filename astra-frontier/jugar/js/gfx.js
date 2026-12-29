@@ -638,7 +638,8 @@ export class View {
     this.comp = new EffectComposer(this.r, rt);
     this.pass = new RenderPass(this.scene, this.cam);
     this.comp.addPass(this.pass);
-    if (this.q.bloom) this.comp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), save.settings.calm ? 0.2 : 0.5, 0.45, 1));
+    this.bloom = this.q.bloom ? new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 1) : null; // la fuerza la fija tone()
+    if (this.bloom) this.comp.addPass(this.bloom);
     this.lens = null;
     if (this.q.bloom) {
       this.lens = new ShaderPass(LENS);
@@ -693,8 +694,10 @@ export class View {
   // un escenario realista trabaja con luces sin límite y las comprime como una cámara
   tone() {
     const real = !!this.scene?.userData.real;
-    this.r.toneMapping = real ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    this.r.toneMapping = real ? THREE.NeutralToneMapping : THREE.NoToneMapping;
     this.r.toneMappingExposure = real ? 0.95 : 1;
+    // las luces realistas ya brillan más: con el mismo resplandor, un destello tapaba la imagen
+    if (this.bloom) this.bloom.strength = (save.settings.calm ? 0.2 : 0.5) * (real ? 0.5 : 1);
     const m = this.lens?.material;
     if (!m || 'REAL' in m.defines === real) return;
     if (real) m.defines.REAL = '';

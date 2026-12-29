@@ -1,7 +1,7 @@
 // Generado por tools/precache.mjs: no editar a mano.
 self.PRECACHE = {
-  version: '7c84a3fbad5d',
-  bytes: 31983712,
+  version: '0f155a4ee98d',
+  bytes: 31984144,
   files: [
     ["LICENSES.md","cfe887d039cc8f21ea372a0206b28948",1200],
     ["assets/astra.glb","a1355a5e1cef288550562a503edfe400",5508676],
@@ -59,7 +59,7 @@ self.PRECACHE = {
     ["assets/img/ronin.webp","95ca93ee855ea4ae224a1a2c5a2a273b",23938],
     ["assets/phantom.glb","3bac86e0f4066d2fc2d422dbdf7b37b1",4675792],
     ["assets/ronin.glb","46111b0cb244f721fedc4cb24e9440d8",4923992],
-    ["css/game.css","fcdde056efdb95b88eba04f9a5024dc4",39330],
+    ["css/game.css","f3fb51c6d7927eea55dcd7ab790ed01c",39522],
     ["index.html","fa05c9ea640e3e15b4d3f452f79bf2cb",4446],
     ["js/allies.js","7a7ed248fdf37272bc5f4dbadfb5c155",6603],
     ["js/armor.js","7a02cead345a4766f4a33511a9a09ebc",7754],
@@ -79,7 +79,7 @@ self.PRECACHE = {
     ["js/enemies/models.js","2f95f3be3ce61d5cb1e62b3de0057f8e",10236],
     ["js/enemies/ship.js","64252e94b6b0af24ce3d99ecea6a7569",19529],
     ["js/game.js","de5e0bf8e595e57acba9a0e53e669461",46086],
-    ["js/gfx.js","53d7c0fedfe312bfbe9951be37dec831",26993],
+    ["js/gfx.js","fdefee7f7b1324951e6870c928527974",27233],
     ["js/lights.js","e5c991434d9c7fd2ab910bb33a02c7f4",1264],
     ["js/look.js","8bf5532a7935666b90530d01de3b19af",12636],
     ["js/main.js","0aee6e57866411c9ff8f538757913b7a",21005],
