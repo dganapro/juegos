@@ -1,0 +1,173 @@
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:400;font-display:swap;src:url(fonts/saira-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(fonts/saira-latin-500-normal.woff2) format("woff2")}
+
+/* Atardecer sobre las nubes: una sola paleta en tema claro y oscuro */
+:root{color-scheme:light;--ink:#0a2431;--teal:#0a3444;--deep:#06222e;--cloud:#fde6cd;--dusk:#f3b083;--fire:#ff7a2e;--ice:#dff3f5;--cut:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cloud);color:var(--ink);font:400 17px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%;height:auto}
+h1,h2,h3,.btn,nav a,.units button,.modes button,kbd,.num{font-family:"Saira Condensed","Arial Narrow",sans-serif}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:clamp(28px,3vw,38px)}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+.in{width:min(1240px,100% - max(32px,8vw));margin-inline:auto}
+section>.in{padding-block:clamp(48px,7vw,100px)}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px clamp(24px,5vw,80px);align-items:end;margin-bottom:clamp(24px,3.4vw,44px)}
+.head p{max-width:56ch}
+
+.btn{display:inline-grid;place-items:center;min-height:54px;padding:8px 30px;background:var(--fire);color:#250f04;font-size:22px;font-weight:700;text-decoration:none;clip-path:var(--cut);transition:background .15s}
+.btn:hover{background:#ffa066}
+.btn.alt{background:var(--teal);color:#fff}
+.btn.alt:hover{background:#14586f}
+.btn:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+.btn.alt:focus-visible{outline-color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+
+/* portada */
+.hero{position:relative;min-height:min(100svh,900px);display:flex;flex-direction:column;overflow:hidden;background:var(--dusk)}
+.hero picture,.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 40%}
+nav{position:relative;display:flex;align-items:center;gap:4px clamp(14px,2.4vw,34px);padding:16px max(16px,4vw);font-size:19px;font-weight:600}
+nav a{text-decoration:none;min-height:44px;display:grid;place-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+nav .logo{font-size:24px;font-weight:700;margin-right:auto}
+.lead{position:relative;margin:clamp(0px,9vh,90px) 0 0;padding:24px max(16px,4vw);width:min(47%,660px);display:grid;gap:20px}
+h1{font-size:clamp(50px,6.8vw,104px);line-height:.88;letter-spacing:-.015em}
+h1 span{display:block;font-size:.5em;line-height:1.1;letter-spacing:0}
+.lead p{font-size:19px;font-weight:500;max-width:44ch}
+.lead .fine{font-size:16px}
+
+/* partida */
+.film{background:var(--teal);color:var(--ice)}
+.film h2,.hangar h2{color:#fff}
+video{width:100%;aspect-ratio:16/9;background:#000}
+
+/* hangar: el fondo toma el color de cada unidad */
+.hangar{background:var(--field,#0d5468);color:#fff;transition:background .35s}
+.units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.units button,.modes button{border:0;min-height:48px;cursor:pointer;background:rgb(0 0 0/.28);color:#fff;font-size:20px;font-weight:600;transition:background .15s}
+.units button:hover,.modes button:hover{background:rgb(0 0 0/.48)}
+.units button{padding:6px 8px 9px;clip-path:var(--cut)}
+.units img{width:min(120px,100%);aspect-ratio:800/688;margin:0 auto -4px}
+.units button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--cloud);color:var(--ink)}
+.bay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin-top:12px}
+.stage{position:relative}
+.stage canvas{position:relative;width:100%}
+.num{position:absolute;right:0;top:0;font-size:clamp(170px,31vw,430px);line-height:.8;font-weight:700;color:#000;opacity:.14;pointer-events:none}
+.morph{position:relative;display:grid;gap:6px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:rgb(0 0 0/.35)}
+input[type=range]::-moz-range-track{height:6px;background:rgb(0 0 0/.35)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:34px;height:26px;margin-top:-10px;background:var(--cloud);border:0}
+input[type=range]::-moz-range-thumb{width:34px;height:26px;background:var(--cloud);border:0;border-radius:0}
+.data{display:grid;gap:14px}
+.data h3{font-size:clamp(36px,4vw,52px)}
+.role{font-weight:500;font-size:19px;margin-top:-8px}
+.bars{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center}
+.bars dd{margin:0;height:12px;background:rgb(0 0 0/.3)}
+.bars i{display:block;height:100%;background:var(--cloud);transition:width .35s}
+.data figure{margin:0;display:flex;gap:14px;align-items:center}
+.data figure img{clip-path:var(--cut)}
+.data figcaption b,.data figcaption span{display:block}
+.mode{background:rgb(0 0 0/.24);padding:14px 16px;min-height:6.2em}
+.skill b,.mode b{font-weight:500;color:var(--cloud)}
+
+/* combate */
+.fight{background:var(--dusk)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:clamp(20px,3vw,40px)}
+.trio>div{display:grid;gap:10px;align-content:start}
+.trio img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+
+/* misiones */
+.story{background:var(--cloud)}
+article{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+article+article{margin-top:clamp(32px,5vw,72px);grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
+article+article img{order:2}
+article img{width:100%;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+article>div{display:grid;gap:14px}
+.place{font-weight:500;color:#9a3d08;margin-top:-6px}
+.boss{border-top:2px solid var(--ink);padding-top:12px}
+.boss b{display:block;font:700 24px/1.2 "Saira Condensed",sans-serif}
+blockquote{margin:0;background:#180611;color:#ffd9dc;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:clamp(28px,4vw,52px) max(16px,4vw)}
+blockquote p{font:600 clamp(26px,4vw,48px)/1.1 "Saira Condensed",sans-serif;text-wrap:balance}
+blockquote img{width:clamp(76px,12vw,150px)}
+cite{display:block;font:400 16px/1.5 Saira,sans-serif;margin-top:8px}
+
+/* escuadrón y supervivencia */
+.more{background:var(--teal);color:var(--ice)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,72px)}
+.duo>div{display:grid;gap:18px;align-content:start}
+.duo img{width:100%;aspect-ratio:16/9;object-fit:cover;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+.duo h2{font-size:clamp(30px,3.2vw,42px);color:#fff}
+.more dl,.help dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:baseline}
+.more dt,.help dt{font:700 24px/1.2 "Saira Condensed",sans-serif}
+.more dt{color:var(--dusk)}
+.more dd,.help dd{margin:0}
+.big dt{font-size:44px;line-height:1}
+
+/* controles */
+.keys{background:var(--dusk)}
+.keys ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,4vw,56px)}
+.keys li{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:2px solid rgb(10 36 49/.22);font-weight:500;line-height:1.25}
+.keys li span:first-child{display:flex;gap:4px;flex:none;width:150px}
+kbd{display:grid;place-items:center;min-width:34px;height:34px;padding:0 9px;background:var(--cloud);box-shadow:0 4px 0 var(--ink);font-size:17px;font-weight:700;white-space:nowrap}
+kbd.hot{background:var(--fire)}
+.help{margin-top:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center}
+.help h3{margin-bottom:18px}
+.help figure{margin:0}
+.help img{width:100%;border:10px solid var(--ink);border-radius:26px}
+figcaption{font-size:15px}
+.help figcaption{margin-top:8px}
+.faq{margin-top:clamp(32px,5vw,64px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.faq div{background:var(--cloud);padding:20px 24px;height:100%}
+.faq h3{font-size:24px;margin-bottom:6px}
+.faq p{max-width:60ch}
+
+/* descargas */
+.get{background:var(--cloud)}
+.get .trio{margin-top:0}
+.get .trio>div{border-top:3px solid var(--ink);padding-top:18px;justify-items:start}
+.soon{font:600 22px/54px "Saira Condensed",sans-serif;color:#9a3d08}
+.note,.get summary{font-size:15px}
+.get summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+code{overflow-wrap:anywhere}
+
+/* cierre */
+.end{overflow:clip;background:var(--teal);color:#fff;text-align:center}
+.squad{display:flex;justify-content:center;padding-top:clamp(28px,4vw,56px);max-width:1240px;margin:auto}
+.squad img{width:27%;margin-inline:-3.6%}
+.end .in{padding-top:12px}
+.end .cta{justify-content:center;margin-top:24px}
+footer{background:var(--deep);color:var(--ice);font-size:16px}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;padding-block:28px}
+footer a{display:inline-block;padding:10px 0;margin-right:22px}
+
+@media(max-width:900px){
+  .head,.bay,.duo,.trio,.help,article,article+article{grid-template-columns:minmax(0,1fr)}
+  article+article img{order:0}
+  .keys ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .hero{min-height:calc(125vw + 330px)}
+  .hero picture img{object-position:50% 100%}
+  .hero picture::after{content:"";position:absolute;inset:0 0 55%;background:linear-gradient(rgb(253 230 205/.38),transparent)}
+  .lead{width:auto;margin:0;padding-block:4px 0;gap:14px}
+  .lead p{font-size:17px}
+  .lead .fine{font-size:15px}
+  h1{font-size:clamp(50px,15vw,96px)}
+  nav{padding-block:6px;font-size:17px;justify-content:space-between}
+  nav .logo,nav [href="#partida"],nav [href="#descargar"]{display:none}
+  .btn{min-height:50px;padding:6px 20px;font-size:20px}
+}
+@media(max-width:600px){
+  .units button{font-size:16px;padding-inline:2px}
+  .keys ul,.faq{grid-template-columns:minmax(0,1fr)}
+  .squad img{width:33%;margin-inline:-7%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

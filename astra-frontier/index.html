@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Astra Frontier</title>
+<meta name="claude:search" content="Página de presentación de Astra Frontier: Variable War, un juego de acción 3D de mechas transformables para navegador. Muestra una partida en video, un hangar interactivo donde se eligen cinco robots y se transforman de jet a robot, las dos misiones jugables, el combate con dash, combos y técnicas, el escuadrón, la supervivencia con cartas de refuerzo, la operación del día, los controles y las descargas para Windows y Android. Estilo anime militar de los 80, con cielos de atardecer, turquesa y naranja. Web del juego, landing page.">
+<meta name="description" content="Pilota un mecha que cambia de jet a robot en pleno combate. Acción 3D con aire de anime militar de los 80, directamente en tu navegador.">
+<meta property="og:title" content="Astra Frontier: Variable War">
+<meta property="og:description" content="Pilota un mecha que cambia de jet a robot en pleno combate.">
+<meta property="og:type" content="website">
+
+<meta property="og:image" content="https://dganapro.github.io/juegos/astra-frontier/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3444">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="font" type="font/woff2" href="fonts/saira-condensed-latin-700-normal.woff2" crossorigin>
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <picture>
+    <source media="(max-width:760px)" srcset="img/hero-movil.webp" width="900" height="1950">
+    <img src="img/hero.webp" width="2240" height="1260" alt="La AX-01 Astra en forma de Asalto sobre un mar de nubes al atardecer, con Phantom y Bastion volando detrás" fetchpriority="high">
+  </picture>
+  <nav aria-label="Principal">
+    <a class="logo" href="#inicio">Astra Frontier</a>
+    <a href="#partida">Partida</a>
+    <a href="#hangar">Hangar</a>
+    <a href="#combate">Combate</a>
+    <a href="#misiones">Misiones</a>
+    <a href="#escuadron">Escuadrón</a>
+    <a href="#controles">Controles</a>
+    <a href="#descargar">Descargar</a>
+  </nav>
+  <div class="lead">
+    <h1>Astra Frontier <span>Variable War</span></h1>
+    <p>Pilota un mecha que cambia de jet a robot en pleno combate. Acción 3D con el aire del anime militar de los 80, directamente en tu navegador.</p>
+    <p class="cta"><a class="btn" data-play href="#">Jugar ahora</a><a class="btn alt" href="#descargar">Descargar</a></p>
+    <p class="fine">Mejor en PC, con teclado y ratón. Control táctil en pruebas.</p>
+  </div>
+</header>
+
+<main>
+<section class="film" id="partida">
+  <div class="in">
+    <div class="head">
+      <h2>El cielo, la ciudad y dos jefes en 20 segundos</h2>
+      <p>Todo lo que ves está grabado dentro del juego: cambios de forma, enjambres de misiles y un escuadrón que ataca a la vez cuando lo pides.</p>
+    </div>
+    <video controls playsinline preload="none" poster="img/poster.webp" width="1280" height="720" aria-label="Partida de Astra Frontier con música del juego">
+      <source src="partida.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<section class="hangar" id="hangar">
+  <div class="in">
+    <div class="head">
+      <h2>Elige tu máquina y transfórmala</h2>
+      <p>Cinco unidades AX, disponibles desde la primera partida. Cada una tiene su piloto, sus armas, una habilidad especial y dos técnicas.</p>
+    </div>
+    <div class="units" id="units" role="group" aria-label="Elegir unidad"></div>
+    <div class="bay">
+      <div class="stage">
+        <b class="num" id="num" aria-hidden="true">01</b>
+        <canvas id="mech" width="800" height="688" role="img" aria-label="AX-01 Astra en forma Interceptor"></canvas>
+        <div class="morph">
+          <div class="modes" id="modes" role="group" aria-label="Forma"></div>
+          <input type="range" id="scrub" min="0" max="24" value="0" aria-label="Transformación, de Interceptor a Titán">
+        </div>
+      </div>
+      <div class="data">
+        <h3 id="uname">AX-01 Astra</h3>
+        <p class="role" id="urole"></p>
+        <p id="utext"></p>
+        <dl class="bars" id="bars"></dl>
+        <p class="skill"><b id="sname"></b> <span id="stext"></span></p>
+        <p class="skill"><b>Técnicas.</b> <span id="tech"></span></p>
+        <figure><img id="pimg" src="img/kael.svg" width="72" height="72" alt=""><figcaption><b id="pname"></b><span id="prole"></span></figcaption></figure>
+        <p class="mode" id="mtext" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fight" id="combate">
+  <div class="in">
+    <div class="head">
+      <h2>Dash, combos y diez técnicas para no parar nunca</h2>
+      <p>Las tres formas se encadenan en plena pelea. Persigue en jet, suelta los misiles al cambiar y cae con la espada en la mano. Si esquivas en el último instante, el enemigo va en cámara lenta.</p>
+    </div>
+    <video controls playsinline preload="none" poster="img/poster-combate.webp" width="1280" height="720" aria-label="Demostración de persecución, enjambre de misiles, dash, combos y técnicas, con música del juego">
+      <source src="combate.mp4" type="video/mp4">
+    </video>
+    <div class="trio">
+      <div>
+        <img src="img/titan.webp" width="784" height="441" loading="lazy" alt="Astra en forma Titán rompe la guardia de una unidad de asedio con la espada">
+        <h3>Titán golpea</h3>
+        <p>Encadena hasta tres dashes y un combo de cuatro cortes. Levanta al enemigo, síguelo por el aire y rómpele la guardia para dejarlo aturdido.</p>
+      </div>
+      <div>
+        <img src="img/caza.webp" width="720" height="405" loading="lazy" alt="Astra en forma Interceptor sigue a un caza enemigo con el aro de persecución completo">
+        <h3>Interceptor persigue</h3>
+        <p>Mantén a un caza delante del morro y le igualas la velocidad. Al cerrarse el aro, disparas sin dispersión y haces un 30 % más de daño.</p>
+      </div>
+      <div>
+        <img src="img/enjambre.webp" width="784" height="441" loading="lazy" alt="Astra pasa a forma de Asalto y suelta un enjambre de misiles sobre Puerto Cénit">
+        <h3>El cambio dispara</h3>
+        <p>Transfórmate con blancos fijados y sale un enjambre de misiles. Si llegas con impulso, conservas parte de la velocidad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="misiones">
+  <div class="in">
+    <div class="head">
+      <h2>Año 2247. Las estaciones se apagan una tras otra.</h2>
+      <p>Una estructura desconocida emite una señal desde el espacio profundo. Kael Ardan, piloto novato, sube a un prototipo que nunca ha volado en combate. Y el enemigo parece reconocerlo.</p>
+    </div>
+    <article>
+      <img src="img/kessandra.webp" width="1280" height="720" loading="lazy" alt="Ignis frente a OBSIDIAN-01, un coloso de cuatro extremidades que lanza ráfagas en el desierto de Kessandra">
+      <div>
+        <h3>First Contact</h3>
+        <p class="place">Misión 01, colonia minera Kessandra</p>
+        <p>Tres reactores mantienen vivos a nueve mil mineros. Defiéndelos de las oleadas, a pie y por aire, hasta que despierte lo que hay bajo la corteza.</p>
+        <p class="boss"><b>OBSIDIAN-01</b> Unidad de asedio biomecánica, cuatro fases</p>
+      </div>
+    </article>
+    <article>
+      <img src="img/cenit.webp" width="1280" height="720" loading="lazy" alt="Astra ataca los generadores del acorazado BASALTO-07 sobre las nubes de Puerto Cénit">
+      <div>
+        <h3>Sky Breaker</h3>
+        <p class="place">Misión 02, Puerto Cénit, a once mil metros</p>
+        <p>Doce mil personas esperan salida y solo quedan tres transportes. Rompe las formaciones enemigas, escóndete en las nubes y derriba un acorazado pieza por pieza.</p>
+        <p class="boss"><b>BASALTO-07</b> Acorazado de asedio atmosférico, tres fases</p>
+      </div>
+    </article>
+  </div>
+  <blockquote>
+    <img src="img/nemesis.svg" width="120" height="120" alt="" loading="lazy">
+    <p>«Portador. Devuelve lo que fue sembrado.»<cite>Nemesis, origen desconocido</cite></p>
+  </blockquote>
+</section>
+
+<section class="more" id="escuadron">
+  <div class="in duo">
+    <div>
+      <img src="img/escena.webp" width="1280" height="720" loading="lazy" alt="Escena entre pilotos: Kael le habla a Dante mientras Astra y Bastion vuelan en formación sobre las nubes">
+      <h2>Tu escuadrón habla, y pelea contigo</h2>
+      <p>Dos pilotos te acompañan en cada misión. Entre oleadas vuelan a tu lado y dicen lo que Vorn prefiere callar. En combate, llena la Sincronía y ataquen los tres a la vez.</p>
+      <dl>
+        <dt>Tridente</dt><dd>Tres disparos sobre el mismo blanco.</dd>
+        <dt>Muralla</dt><dd>El escuadrón te protege y repara.</dd>
+        <dt>Tormenta</dt><dd>Lluvia de misiles junto a lo que defiendes.</dd>
+      </dl>
+    </div>
+    <div>
+      <img src="img/supervivencia.webp" width="1280" height="720" loading="lazy" alt="Ronin y Phantom en la oleada 8 de supervivencia, entre explosiones en Kessandra">
+      <h2>Gana la misión y se abre la supervivencia</h2>
+      <p>Oleadas sin final en Kessandra y en Puerto Cénit, con tres vidas y sin continuaciones. Tus cinco mejores partidas quedan en la tabla de tu equipo.</p>
+      <dl class="big">
+        <dt>5</dt><dd>oleadas por cada jefe</dd>
+        <dt>18</dt><dd>desafíos con medalla</dd>
+        <dt>7</dt><dd>premios: cuatro pinturas y tres módulos</dd>
+      </dl>
+    </div>
+    <div>
+      <img src="img/cartas.webp" width="1040" height="585" loading="lazy" alt="Pantalla «Elige un refuerzo» con tres cartas: Ojiva doble, Núcleo inestable y Cargador ágil">
+      <h2>Arma tu unidad carta a carta</h2>
+      <p>Tras cada oleada de supervivencia eliges un refuerzo entre tres. Hay 21, y algunas parejas se funden en algo mucho peor para el enemigo.</p>
+    </div>
+    <div>
+      <img src="img/operacion.webp" width="624" height="351" loading="lazy" alt="Pantalla de la operación del día con sus dos reglas: Solo acero y Blindados">
+      <h2>Mañana la batalla tendrá otras reglas</h2>
+      <p>La operación del día son cinco combates con dos reglas que cambian a diario. Ganes o pierdas, subes de nivel de piloto y dominas mejor tu unidad.</p>
+    </div>
+  </div>
+</section>
+
+<section class="keys" id="controles">
+  <div class="in">
+    <div class="head">
+      <h2>Una tecla para transformarte, el resto para sobrevivir</h2>
+      <p>Estos son los controles de PC. Cambiar de forma también es un ataque: durante unos segundos haces un 30 % más de daño. Puedes reasignar todas las teclas.</p>
+    </div>
+    <ul id="keys"></ul>
+    <div class="help">
+      <div>
+        <h3>Tú decides cuánta ayuda quieres</h3>
+        <dl>
+          <dt>Fácil</dt><dd>La vista sigue al enemigo y el arma dispara sola.</dd>
+          <dt>Equilibrado</dt><dd>Ayuda suave con mando y pantalla táctil. Con ratón, apuntas tú.</dd>
+          <dt>Pro player</dt><dd>Sin ayudas y con el ratón directo.</dd>
+        </dl>
+      </div>
+      <figure><img src="img/celular.webp" width="1350" height="624" loading="lazy" alt="El juego en un teléfono en horizontal, con palanca a la izquierda y botones de acción a la derecha"><figcaption>Control táctil, en pruebas. Captura de un teléfono emulado.</figcaption></figure>
+    </div>
+    <div class="faq">
+      <div><h3>¿Qué puedo jugar hoy?</h3><p>Las misiones 01 y 02 completas, con sus jefes, tres dificultades y cinco unidades; la supervivencia en los dos escenarios y la operación del día. La campaña está planteada para ocho misiones; las demás siguen en desarrollo.</p></div>
+      <div><h3>¿Funciona en el celular?</h3><p>Está en pruebas. Se juega con el teléfono en horizontal: arrastras para girar, tocas dos veces para elegir objetivo y los botones especiales aparecen cuando están listos. Puedes moverlos y agrandarlos. Falta comprobar su rendimiento en teléfonos reales: hoy la mejor experiencia es en PC.</p></div>
+      <div><h3>¿Qué necesita mi PC?</h3><p>Chrome o Edge actualizados y la aceleración por hardware activada. Si va lento, baja la calidad gráfica en Configuración.</p></div>
+      <div><h3>¿Se guarda mi progreso?</h3><p>Sí, en tu propio navegador. Desde Configuración puedes exportar la partida a un archivo, por si borras los datos del sitio.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="descargar">
+  <div class="in">
+    <div class="head">
+      <h2>Juega en línea o llévatelo a tu equipo</h2>
+      <p>Es el mismo juego completo. En el navegador necesitas internet para abrirlo; instalado, funciona sin conexión y sin cuenta.</p>
+    </div>
+    <div class="trio" id="gets"></div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="squad" id="squad" aria-hidden="true"></div>
+  <div class="in">
+    <h2>El escuadrón está listo para despegar</h2>
+    <p class="cta"><a class="btn" data-play href="#">Jugar ahora</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <p><b>Astra Frontier: Variable War</b><br>Diseños, historia y música originales. Versión 0.11, en desarrollo.</p>
+    <p><a href="#partida">Partida</a><a href="#hangar">Hangar</a><a href="#combate">Combate</a><a href="#misiones">Misiones</a><a href="#escuadron">Escuadrón</a><a href="#controles">Controles</a><a href="#descargar">Descargar</a></p>
+  </div>
+</footer>
+<script src="web.js"></script>
+</body>
+</html>

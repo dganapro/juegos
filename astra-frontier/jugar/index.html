@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Astra Frontier: Variable War</title>
+<meta name="claude:search" content="Juego arcade 3D de mechas en el navegador. Se pilota la AX-01 Astra, que cambia entre Interceptor, Asalto y Titán en pleno combate, en dos misiones: la defensa de una colonia minera y una batalla entre nubes con formaciones enemigas y una nave capital. Modelo y animaciones hechos en Blender, música original, escuadrón aliado, estética de anime militar de los 80 con tinta y filtro de TV retro, hangar, HUD, puntuación, mejoras y vista de cabina. Mecha shooter, robot transformable.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#061a28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icono-192.png">
+<link rel="apple-touch-icon" href="assets/img/icono-192.png">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script></head>
+<body>
+<canvas id="gl"></canvas><canvas id="over"></canvas>
+<div id="touch" aria-hidden="true">
+  <div id="t-inset"></div><div id="stick" class="rest"><i></i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="4" stroke-dasharray=".27 .73" stroke-dashoffset=".135"/></svg></div>
+  <button id="t-fire" data-act="fire"><b>Disparo</b><i></i></button><button id="t-alt" data-act="alt"><b>Misiles</b><i></i></button>
+  <button id="t-jump" data-act="jump"><b>Saltar</b></button><button id="t-down" data-act="down"><b>Esquivar</b><i></i></button>
+  <button id="t-melee" data-act="melee"><b>Espada</b></button><button id="t-shield" data-act="shield"><b>Escudo</b></button>
+  <button id="t-special" data-act="special"><b>Especial</b><i></i></button><button id="t-skill1" data-act="skill1"><b></b><i></i></button><button id="t-skill2" data-act="skill2"><b></b><i></i></button><button id="t-next" data-act="next"><b>Objetivo</b></button>
+  <button id="t-squad" data-act="squad"><b>Maniobra</b><i></i></button>
+  <button id="t-pause" data-act="pause" aria-label="Pausa"></button><div id="t-radar" data-act="radar"></div>
+</div>
+<div id="hud" hidden>
+  <section id="unit"><h2>AX-01 Astra</h2><ol id="modes"><li data-act="m1">Interceptor</li><li data-act="m2">Asalto</li><li data-act="m3">Titán</li></ol><p id="order" data-act="order"></p><p id="sync"><span></span><b></b><i class="bar"><i></i></i></p></section>
+  <section id="top"><div><small>Oleada</small><b id="wave"></b><span id="left"></span></div><div><small>Puntuación</small><b id="score"></b></div><div class="mu"><b id="mult"></b><i class="bar"><i id="combo"></i></i></div></section>
+  <section id="boss" hidden><p><b>OBSIDIAN-01</b><span id="bph"></span></p><i class="bar"><i id="bhp"></i></i><i class="bar gd"><i id="bgd"></i></i></section>
+  <section id="hpbox"><p><span>Integridad</span><b id="hpn"></b></p><i class="bar"><i id="hp"></i></i><p><span>Energía</span><span id="lives" aria-label="Vidas"></span></p><i class="bar en"><i id="en"></i></i><small id="fly"></small></section>
+  <section id="guns"><p><span id="w1"></span><b id="a1"></b></p><i class="bar"><i id="b1"></i></i><p><span id="w2"></span><b id="a2"></b></p><i class="bar"><i id="b2"></i></i><p><span id="spname">Overdrive</span><b id="odn"></b></p><i class="bar od"><i id="od"></i></i><p class="sk"><span id="s1n"></span><b id="s1"></b></p><i class="bar"><i id="s1b"></i></i><p class="sk"><span id="s2n"></span><b id="s2"></b></p><i class="bar"><i id="s2b"></i></i><small id="w3"></small></section>
+  <div id="caps" aria-hidden="true"></div>
+  <div id="say" hidden></div><div id="toasts" role="status"></div><div id="banner"></div><div id="feat"></div><div id="trio" hidden></div><div id="duo" hidden></div><div id="letter"></div><div id="card"></div><div id="hint" hidden><div><small></small><p></p></div><button data-go="skiptuto" aria-label="Saltar tutorial">Saltar</button></div>
+</div>
+<p id="rotate">Gira el teléfono para jugar en horizontal</p><p id="fps" hidden></p>
+<main id="screen" hidden></main><p id="load">Preparando el hangar…</p>
+<script type="module" src="js/main.js"></script>
+</body></html>
