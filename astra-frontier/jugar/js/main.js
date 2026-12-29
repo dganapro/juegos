@@ -1,4 +1,5 @@
 // ARRANQUE: estados de la aplicación, hangar 3D del menú y bucle principal.
+import { LOOK } from './look.js';
 import * as THREE from 'three';
 import { View, Builder, toon, Particles } from './gfx.js';
 import { AstraModel, loadUnit, isLoaded } from './mech.js';
@@ -295,6 +296,7 @@ class App {
   }
   leave() {
     engineOff();
+    LOOK.real = false; // el hangar conserva su dibujo
     if (this.game) {
       this.game.dispose();
       this.game = null;

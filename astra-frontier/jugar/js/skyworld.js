@@ -44,6 +44,7 @@ function skyDome(scene) {
 }
 
 export class SkyWorld extends World {
+  static real = false;
   build() {
     const { scene, game } = this;
     this.arena = 620;

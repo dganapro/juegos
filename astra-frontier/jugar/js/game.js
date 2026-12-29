@@ -20,6 +20,7 @@ import { Tutorial } from './tutorial.js';
 import { Clash } from './combat.js';
 import { Lamps } from './lights.js';
 import { Kit } from './boosts.js';
+import { LOOK } from './look.js';
 import { Drops } from './drops.js';
 import { Maneuvers } from './maneuvers.js';
 import { pilotScene } from './scenes.js';
@@ -93,6 +94,7 @@ export class Game {
     this.perfT = 0;
     this.clash = new Clash(this);
     this.scene = new THREE.Scene();
+    LOOK.real = this.scene.userData.real = !!WORLDS[this.mission.world].real;
     this.world = new WORLDS[this.mission.world](this.scene, this);
     this.fx = new Particles(this.scene);
     this.lamps = this.fx.lamps = new Lamps(this.scene);

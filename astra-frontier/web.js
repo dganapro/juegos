@@ -5,8 +5,8 @@
   // Para Android, solo el APK con la clave definitiva: el de prueba no se puede actualizar a él.
   const GETS = [
     { name: 'Navegador', text: 'Sin instalar nada. Ábrelo en Chrome o Edge y empieza a jugar.', url: GAME, label: 'Jugar en línea', note: 'La primera vez descarga el juego. Después también abre sin conexión.' },
-    { name: 'Windows', text: 'Se instala sin permisos de administrador y se abre a pantalla completa.', url: 'descargas/Astra-Frontier-0.14.0-Windows.exe', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '12 MB', sha: 'e57de9e9349015907946e8b43a764da8f5a49ce9b1e719267733433417004152' },
-    { name: 'Android', text: 'Para Android 8 o superior, con el teléfono en horizontal. Control táctil en pruebas.', url: 'descargas/Astra-Frontier-0.14.0-Android.apk', label: 'Descargar APK', note: 'No viene de Google Play: Android te pedirá permitir la instalación desde el navegador, y Play Protect puede avisar.', size: '32 MB', sha: '4ba8b76c5c7d7cce25269644bd3911e5fdffd7c4fa4a6b18a6ba2ec01fd4eb45' },
+    { name: 'Windows', text: 'Se instala sin permisos de administrador y se abre a pantalla completa.', url: 'descargas/Astra-Frontier-0.15.0-Windows.exe', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '12 MB', sha: '658f0d051a4f816c211e2ff94a4a21820ca4ac88a41056f341036d00563cfa00' },
+    { name: 'Android', text: 'Para Android 8 o superior, con el teléfono en horizontal. Control táctil en pruebas.', url: 'descargas/Astra-Frontier-0.15.0-Android.apk', label: 'Descargar APK', note: 'No viene de Google Play: Android te pedirá permitir la instalación desde el navegador, y Play Protect puede avisar.', size: '32 MB', sha: '63d4194e13e44bb48bb76453cc6353c44cde421fc99ed1571c1d417a68f6be16' },
   ];
   const $ = (id) => document.getElementById(id);
   document.querySelectorAll('[data-play]').forEach((a) => (a.href = GAME));

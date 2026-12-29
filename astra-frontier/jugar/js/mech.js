@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Builder, FOG, toon } from './gfx.js';
 import { unitOf } from './data.js';
 import { warm } from './blast.js';
+import { LOOK } from './look.js';
 import { FINISH, armor, hurt, tune } from './armor.js';
 import { DEG, clamp, smooth, damp, angDiff } from './core.js';
 
@@ -240,7 +241,8 @@ export class AstraModel {
     this.skin = armor({ rim: 0.32, rig: true });
     this.body = add(g.solid, this.skin);
     this.body.castShadow = true;
-    add(g.solid, inkSkin);
+    if (LOOK.real) this.body.receiveShadow = true;
+    else add(g.solid, inkSkin);
     add(g.glow, glowSkin);
     this.Q = new Float32Array(this.n * 4);
     this.P = new Float32Array(this.n * 3);

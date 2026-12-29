@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { toon } from './gfx.js';
 import { save } from './core.js';
+import { LOOK, METAL } from './look.js';
 
 // clases de superficie que lee el sombreador
 export const FINISH = { main: 0, second: 0, accent: 0, metal: 1, dark: 2, glass: 3 };
@@ -116,11 +117,18 @@ function patch(s) {
     .replace('#include <opaque_fragment>', LIGHT);
 }
 
+// en un escenario realista la luz del cielo ya da los reflejos: sobra el entorno dibujado
+function plate(s) {
+  patch.call(this, s);
+  s.fragmentShader = METAL(s.fragmentShader);
+}
+
 const fine = () => save.settings.quality !== 'baja';
 // panel: placas por metro. rim: fuerza de la luz de contorno (los enemigos no la llevan).
 // rig: el modelo trae oclusión y acabado por vértice; USE_SKINNING no sirve porque Three.js solo lo define en el de vértices
 export function armor({ panel = 0.5, rim = 0, rig = false, ...o } = {}) {
-  const m = toon(o);
+  const m = LOOK.real ? new THREE.MeshStandardMaterial({ vertexColors: true, ...o }) : toon(o);
+  m.defines ||= {};
   m.userData.u = {
     uNoise: { value: noise },
     uPanel: { value: panel },
@@ -130,7 +138,7 @@ export function armor({ panel = 0.5, rim = 0, rig = false, ...o } = {}) {
   m.defines.RIM = rim.toFixed(2);
   if (rig) m.defines.RIG = '';
   if (fine()) m.defines.DETAIL = '';
-  m.onBeforeCompile = patch;
+  m.onBeforeCompile = LOOK.real ? plate : patch;
   return m;
 }
 // 0 = intacto, 1 = a punto de caer

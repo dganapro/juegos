@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { save, rand, clamp, lerp } from './core.js';
 import { Blast, calm, detail } from './blast.js';
+import { LOOK, solid } from './look.js';
 
 export const FOG = new THREE.Color(0x24486a);
 // bandas de anime con el borde difuminado: la luz modela el volumen sin perder el dibujo
@@ -35,7 +36,7 @@ export const AIR = {
   dust: [0.66, 0.5, 0.37],
   floor: 0, // altura del suelo; sobre las nubes no hay
 };
-export const toon = (o = {}) => new THREE.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, ...o });
+export const toon = (o = {}) => (LOOK.real ? solid(o) : new THREE.MeshToonMaterial({ gradientMap: ramp, vertexColors: true, ...o }));
 export const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
 export const lineMat = new THREE.LineBasicMaterial({ color: 0x0a0d18, transparent: true, opacity: 0.75 });
 export const inkMat = new THREE.ShaderMaterial({
@@ -177,7 +178,9 @@ export function assemble(g, mat, group = new THREE.Group()) {
   if (g.solid) {
     const m = new THREE.Mesh(g.solid, mat);
     m.castShadow = true;
-    group.add(m, new THREE.Mesh(g.ink, inkMat), new THREE.LineSegments(g.edges, lineMat));
+    group.add(m);
+    if (LOOK.real) m.receiveShadow = true;
+    else group.add(new THREE.Mesh(g.ink, inkMat), new THREE.LineSegments(g.edges, lineMat));
   }
   if (g.glow) group.add(new THREE.Mesh(g.glow, glowMat));
   return group;
@@ -538,8 +541,10 @@ const LENS = {
     #ifdef BLUR
     if(b>.004){ vec2 d=(u-o); float k=b*smoothstep(.2,.75,length(d)); if(k>.001){ float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); for(int i=0;i<7;i++) c+=min(texture2D(tDiffuse,u-d*k*(float(i)+j)/7.).rgb,vec3(3.)); c/=8.; } }
     #endif
+    #ifndef REAL
     float m=max(c.r,max(c.g,c.b)); if(m>.72){ float t=.72+.28*(1.-exp(-(m-.72)/.5)); c=mix(c*t/m,vec3(t),smoothstep(1.,3.6,m)*.75); }
     float l=dot(c,vec3(.25,.65,.1)); c=mix(vec3(l),c,1.06); c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(.95,.98,1.06),vec3(1.04,1.,.95),smoothstep(.05,.6,l));
+    #endif
     vec2 q=u-.5; c*=1.-dot(q,q)*.34; gl_FragColor=vec4(max(c,0.),1.); }`,
 };
 // Imagen de televisor antiguo: grano, sangrado de color, líneas suaves y tono cálido.
@@ -566,7 +571,7 @@ export class Casings {
     this.head = 0;
     this.mesh = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.16, 0.18, 0.9, 7),
-      new THREE.MeshToonMaterial({ color: 0xe0a640, emissive: 0x5a3208 }),
+      LOOK.real ? new THREE.MeshStandardMaterial({ color: 0xe0a640, metalness: 0.8, roughness: 0.35 }) : new THREE.MeshToonMaterial({ color: 0xe0a640, emissive: 0x5a3208 }),
       MAXC,
     );
     this.mesh.frustumCulled = false;
@@ -641,6 +646,7 @@ export class View {
       this.comp.addPass(this.lens);
     }
     this.comp.addPass(new OutputPass());
+    this.tone();
     this.retro = null;
     if (save.settings.tv) this.comp.addPass((this.retro = new ShaderPass(RETRO)));
     this.size();
@@ -682,6 +688,18 @@ export class View {
     this.blur = 0;
     this.scene = scene;
     this.pass.scene = scene;
+    this.tone();
+  }
+  // un escenario realista trabaja con luces sin límite y las comprime como una cámara
+  tone() {
+    const real = !!this.scene?.userData.real;
+    this.r.toneMapping = real ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    this.r.toneMappingExposure = real ? 0.95 : 1;
+    const m = this.lens?.material;
+    if (!m || 'REAL' in m.defines === real) return;
+    if (real) m.defines.REAL = '';
+    else delete m.defines.REAL;
+    m.needsUpdate = true;
   }
   render() {
     if (!this.scene) return;

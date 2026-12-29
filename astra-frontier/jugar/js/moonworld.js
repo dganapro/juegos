@@ -233,6 +233,7 @@ const KIND = {
 };
 
 export class MoonWorld extends World {
+  static real = false;
   build() {
     const { scene, game } = this;
     this.arena = 520;

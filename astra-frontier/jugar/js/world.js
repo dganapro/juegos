@@ -4,6 +4,7 @@ import { AIR, Builder, FOG, toon, glowMat, inkMat, assemble } from './gfx.js';
 import { rand, clamp, pick, save } from './core.js';
 import { play } from './audio.js';
 import { OBJECTIVE } from './data.js';
+import { LOOK, ground, mountains, skylight, solid } from './look.js';
 const M = new THREE.Matrix4(),
   Q = new THREE.Quaternion(),
   P = new THREE.Vector3(),
@@ -51,8 +52,10 @@ export function sky(scene) {
   return m;
 }
 export function lights(scene, shadow) {
-  scene.add(new THREE.HemisphereLight(0xa9c6ea, 0x8a5f48, 1.15));
-  const sun = new THREE.DirectionalLight(0xffd3a0, 3.1);
+  // con aspecto realista, el cielo ya ilumina por su cuenta
+  const real = LOOK.real;
+  scene.add(new THREE.HemisphereLight(0xa9c6ea, 0x8a5f48, real ? 0.12 : 1.15));
+  const sun = new THREE.DirectionalLight(real ? 0xffc48a : 0xffd3a0, real ? 5.2 : 3.1);
   sun.position.copy(SUN).multiplyScalar(230);
   if (shadow) {
     sun.castShadow = true;
@@ -63,9 +66,9 @@ export function lights(scene, shadow) {
     c.near = 10;
     c.far = 480;
     sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.6;
+    sun.shadow.normalBias = real ? 0.3 : 0.6;
   }
-  const rim = new THREE.DirectionalLight(0x86b8f0, 0.75);
+  const rim = new THREE.DirectionalLight(0x86b8f0, real ? 0.25 : 0.75);
   rim.position.set(-80, 50, 120);
   scene.add(sun, sun.target, rim);
   return sun;
@@ -123,40 +126,31 @@ function groundTexture(glow) {
   return t;
 }
 
-// arena arrastrada por el viento sobre las losas: manchas grandes que rompen la repetición de la textura
-function weather(m) {
-  // en calidad baja, menos cálculos por píxel: sin grano ni ondas en la arena
-  if (save.settings.quality !== 'baja') m.defines = { ...m.defines, GRIT: '' };
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vW;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec2 vW; float sandK;
-float w2(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*4375.85); }
-float wn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(w2(i),w2(i+vec2(1,0)),f.x),mix(w2(i+vec2(0,1)),w2(i+vec2(1,1)),f.x),f.y); }`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-float drift=wn(vW*.011)*.55+wn(vW*vec2(.034,.05)+7.)*.3+wn(vW*.17)*.15, grit=.5, ripple=.5;
-#ifdef GRIT
-grit=wn(vW*.9)*.6+wn(vW*2.7)*.4; ripple=sin(vW.x*.55+vW.y*1.25+wn(vW*.09)*9.)*.5+.5;
-#endif
-sandK=smoothstep(.42,.6,drift+(grit-.5)*.12); float far=smoothstep(480.,640.,length(vW)); sandK=max(sandK,far);
-diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.12,1.,.88)*(.82+.3*grit),vec3(.56,.33,.2)*(.8+.22*ripple*(1.-far)+.2*grit),sandK*.93);`,
-      )
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-sandK;');
-  };
-}
+// piezas de azotea, cornisas y bajantes que solo lleva el aspecto realista. rows: [x, y, z, ancho, alto, fondo]
+const gear = (b, rows, color = 0x5b646c) => {
+  if (LOOK.real) for (const [x, y, z, w, h, d] of rows) b.loft([[y, w, d], [y + h, w, d]], color, { axis: 'y', c: 0.06, p: [x, 0, -z] });
+};
+// tirantes cruzados de una torre de celosía
+const brace = (b, r, y0, y1, step, color) => {
+  if (!LOOK.real) return;
+  const l = Math.hypot(r * 2, step),
+    a = Math.atan2(step, r * 2);
+  for (let y = y0, k = 1; y + step <= y1; y += step, k = -k)
+    for (const s of [1, -1]) {
+      b.loft([[-l / 2, 0.45, 0.45], [l / 2, 0.45, 0.45]], color, { axis: 'x', p: [0, y + step / 2, s * r], r: [0, 0, a * k * s] });
+      b.loft([[-l / 2, 0.45, 0.45], [l / 2, 0.45, 0.45]], color, { p: [s * r, y + step / 2, 0], r: [a * k * s, 0, 0] });
+    }
+};
 
 const win = (b, w, d, y0, y1, col = 0x7fe9ff) => {
   for (let y = y0; y < y1; y += 4.2)
     for (const s of [1, -1]) {
       const L = rand(0.35, 0.8);
+      // las ventanas realistas van en el material; el azar se gasta igual para que la colonia sea la misma
+      if (LOOK.real) {
+        for (let i = 0; i < 3; i++) Math.random();
+        continue;
+      }
       b.loft(
         [
           [y, w * L, 0.3],
@@ -177,6 +171,7 @@ const win = (b, w, d, y0, y1, col = 0x7fe9ff) => {
 };
 const KIND = {
   torre: {
+    look: { win: [6, 43], metalness: 0.3 },
     w: 20,
     d: 20,
     h: 58,
@@ -216,10 +211,13 @@ const KIND = {
           { axis: 'y' },
         )
         .ball(0.8, 0xff5040, { p: [0, 72, 0], glow: 2 });
+      gear(b, [[-3, 58, 2, 3, 3, 4], [3, 58, -3, 4, 2, 3], [0, 14, 0, 20.8, 0.7, 20.8], [0, 29.5, 0, 20.8, 0.7, 20.8]]);
+      gear(b, [[10.4, 0, 4, 1.2, 46, 1.2], [-10.4, 0, -5, 1.2, 46, 1.2]], 0x3a4148);
       win(b, 20, 20, 8, 42);
     },
   },
   bloque: {
+    look: { win: [3, 15] },
     w: 34,
     d: 24,
     h: 22,
@@ -256,10 +254,13 @@ const KIND = {
           0x33475f,
           { axis: 'y', p: [11, 0, 6] },
         );
+      gear(b, [[-11, 22, 6, 5, 3, 4], [-11, 22, -5, 4, 2, 6], [6, 22, -8, 7, 1.6, 3], [0, 21.6, 0, 34.8, 0.9, 24.8]]);
+      gear(b, [[-17.3, 0, 6, 1.2, 22, 1.2], [17.3, 0, -6, 1.2, 22, 1.2]], 0x3a4148);
       win(b, 34, 24, 4, 14, 0xffc46b);
     },
   },
   silo: {
+    look: { seam: 0.7 },
     w: 26,
     d: 26,
     h: 34,
@@ -294,6 +295,7 @@ const KIND = {
     },
   },
   refineria: {
+    look: { win: [2, 8] },
     w: 38,
     d: 30,
     h: 26,
@@ -328,6 +330,7 @@ const KIND = {
     },
   },
   grua: {
+    look: { seam: 0, metalness: 0.4 },
     w: 12,
     d: 12,
     h: 62,
@@ -358,7 +361,7 @@ const KIND = {
       b.loft(
         [
           [-44, 2.4, 2.6],
-          [18, 3.4, 4],
+          [17.6, 3.4, 4],
         ],
         0xf0a22e,
         { p: [0, 58, 0] },
@@ -380,9 +383,11 @@ const KIND = {
           { axis: 'y' },
         )
         .ball(0.8, 0xff5040, { p: [0, 58, -44], glow: 2 });
+      brace(b, 4, 7, 56, 10, 0xc9872a);
     },
   },
   antena: {
+    look: { seam: 0.5 },
     w: 14,
     d: 14,
     h: 30,
@@ -411,6 +416,7 @@ const KIND = {
 };
 
 export class World {
+  static real = true; // aspecto realista; los escenarios que aún no lo tienen lo apagan
   constructor(scene, game) {
     this.scene = scene;
     this.game = game;
@@ -435,51 +441,21 @@ export class World {
     this.sky = sky(scene);
     scene.fog = new THREE.Fog(FOG, 110, 1250);
     this.sun = lights(scene, game.view.q.sh);
-    const gm = new THREE.MeshToonMaterial({
-        map: groundTexture(false),
-        emissiveMap: groundTexture(true),
-        emissive: 0xffffff,
-        emissiveIntensity: 0.6,
-        gradientMap: toon().gradientMap,
-      }),
+    scene.environment = skylight('kessandra', game.view.r, this.sky, 0x8a5230);
+    scene.environmentIntensity = 0.75;
+    const gm = ground({ map: groundTexture(false), emissiveMap: groundTexture(true) }, [
+        [0.33, 0.17, 0.095],
+        [0.55, 0.32, 0.185],
+      ]),
       gr = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600), gm);
-    weather(gm);
     gr.rotation.x = -Math.PI / 2;
     gr.receiveShadow = true;
     scene.add(gr);
-    this.mountains();
+    scene.add(mountains({ low: [0.19, 0.085, 0.05], high: [0.42, 0.22, 0.13], top: [0.5, 0.28, 0.16] }));
     this.city();
     this.makeReactors();
     this.rubble();
-  }
-  mountains() {
-    const g = new THREE.PlaneGeometry(1, 1, 110, 9),
-      p = g.attributes.position,
-      c = [],
-      a = new THREE.Color(0x9a5638),
-      b = new THREE.Color(0xd98a58),
-      k = new THREE.Color();
-    const N = (x, s) => Math.sin(x * 3 + s) * 0.5 + Math.sin(x * 7.3 + s * 2) * 0.3 + Math.sin(x * 17.1 + s) * 0.2;
-    for (let i = 0; i < p.count; i++) {
-      const u = (p.getX(i) + 0.5) * 6.2832,
-        v = p.getY(i) + 0.5,
-        r = 660 + v * 420,
-        h =
-          Math.max(0, Math.sin(v * Math.PI * 0.72)) *
-          (120 + 95 * N(u, 1) + 45 * Math.sin(u * 31 + v * 9)) *
-          (0.75 + 0.25 * Math.sin(u * 53 + v * 31));
-      p.setXYZ(i, Math.cos(u) * r, Math.max(-2, h - 6), Math.sin(u) * r);
-      k.lerpColors(a, b, clamp(h / 230));
-      c.push(k.r, k.g, k.b);
-    }
-    for (let r = 0; r < 10; r++) {
-      const i = r * 111;
-      p.setXYZ(i + 110, p.getX(i), p.getY(i), p.getZ(i));
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const f = g.toNonIndexed();
-    f.computeVertexNormals();
-    this.scene.add(new THREE.Mesh(f, toon({ side: THREE.DoubleSide })));
+    this.cargo();
   }
   // piedras sueltas sin colisión: dan escala y sensación de velocidad a ras de suelo
   rubble() {
@@ -505,6 +481,42 @@ export class World {
       m.setColorAt(i, c.set(0xa8623f).lerp(new THREE.Color(0x6d5a55), rnd()));
     }
     m.castShadow = save.settings.quality === 'alta';
+    m.frustumCulled = false;
+    this.scene.add(m);
+  }
+  // contenedores y barreras junto a los muros: dan escala. Pegados a los edificios, fuera del paso de los robots
+  cargo() {
+    let s = 11;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647,
+      n = { baja: 160, media: 320, alta: 520 }[save.settings.quality] ?? 320,
+      g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
+      c = new THREE.Color(),
+      paint = [0x7a3f22, 0x56606a, 0x3e4a4c, 0x8c8478, 0x9a6a2c, 0x34393f];
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3));
+    const m = new THREE.InstancedMesh(g, solid({ seam: 0 }), n),
+      put = (x, y, z, w, h, d, a, k) => {
+        Q.setFromAxisAngle(UP, a);
+        m.setMatrixAt(i, M.compose(P.set(x, y, z), Q, S.set(w, h, d)));
+        m.setColorAt(i++, c.set(k));
+      };
+    let i = 0;
+    for (let turn = 0; i < n && turn < 40; turn++)
+      for (const b of this.boxes) {
+        if (b.reactor || i > n - 2) continue;
+        const side = (rnd() * 4) | 0,
+          u = (rnd() - 0.5) * 1.6,
+          along = side % 2 ? b.hd : b.hw,
+          out = (side % 2 ? b.hw : b.hd) + 2.2,
+          f = side < 2 ? 1 : -1,
+          x = b.x + (side % 2 ? f * out : u * along),
+          z = b.z + (side % 2 ? u * along : f * out);
+        if (this.boxes.some((o) => o !== b && Math.abs(o.x - x) < o.hw + 4 && Math.abs(o.z - z) < o.hd + 4)) continue;
+        const a = side % 2 ? 0 : Math.PI / 2;
+        put(x, 0, z, 2.5, 2.55, 6.2, a, paint[(rnd() * 6) | 0]);
+        if (rnd() < 0.4) put(x, 2.56, z, 2.5, 2.55, 6.2, a, paint[(rnd() * 6) | 0]);
+      }
+    m.count = i;
+    m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     this.scene.add(m);
   }
@@ -549,9 +561,9 @@ export class World {
         L = list[k];
       if (!L.length) continue;
       const ms = [
-        new THREE.InstancedMesh(g.solid, toon(), L.length),
-        new THREE.InstancedMesh(g.ink, inkMat, L.length),
+        new THREE.InstancedMesh(g.solid, LOOK.real ? solid(KINDS[k].look) : toon(), L.length),
       ];
+      if (!LOOK.real) ms.push(new THREE.InstancedMesh(g.ink, inkMat, L.length));
       if (g.glow) ms.push(new THREE.InstancedMesh(g.glow, glowMat, L.length));
       ms[0].castShadow = ms[0].receiveShadow = true;
       L.forEach((o, i) => {
@@ -599,7 +611,7 @@ export class World {
       ['Beta', 130, -40],
       ['Gamma', 10, 150],
     ].forEach(([name, x, z]) => {
-      const mat = toon(),
+      const mat = LOOK.real ? solid({ seam: 0.6 }) : toon(),
         b = new Builder()
           .loft(
             [
