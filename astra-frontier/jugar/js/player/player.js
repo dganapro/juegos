@@ -249,7 +249,8 @@ export class Player {
     this.recoil = 0;
     this.recoilV = 0;
     this.sway = 0;
-    this.yr = this.pr = this.g = 0;
+    this.yr = this.pr = this.g = this.sx = this.sy = 0;
+    this.byStick = false;
     this.acc = v3();
     this.velOld = v3();
     this.kick = 0;
@@ -280,9 +281,12 @@ export class Player {
       l = inp.look(dt, !!this.aimed && inp.assist.pull[inp.device] > 0),
       z = (this.zoom ? S.sensAim : 1) * (this.aimed ? inp.assist.slow[inp.device] : 1);
     // giro fácil: en Interceptor, la palanca izquierda también vira
-    if (S.easyTurn && inp.touch.on && this.mode === 0) l.x += inp.touch.x * STICK_TURN * dt;
+    const plane = (this.byStick = inp.touch.plane && this.mode === 0);
+    if (!plane && S.easyTurn && inp.touch.on && this.mode === 0) l.x += inp.touch.x * STICK_TURN * dt;
     this.yaw -= l.x * z;
     this.pitch = clamp(this.pitch - l.y * z, -1.35, 1.35);
+    if (plane) this.steer(dt, inp.touch, l);
+    else this.sx = this.sy = 0;
     if (inp.pressed('camera')) {
       this.fp = !this.fp;
       play('ui');
@@ -305,7 +309,8 @@ export class Player {
     for (const k in this.early) this.early[k] = inp.pressed(k) ? EARLY : Math.max(0, this.early[k] - dt);
     this.auto = S.autofire && !!this.aimed && this.aimD < AUTO_RANGE && !this.hidden;
     this.in = {
-      m: inp.move(),
+      m: plane ? { x: this.sx, y: 0 } : inp.move(), // en el avión la palanca no frena ni acelera
+      loop: plane && this.sy > this.mech.stick.loop,
       jump: inp.down('jump'),
       jumpP: this.early.jump > 0,
       down: inp.down('down'),

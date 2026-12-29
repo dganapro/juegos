@@ -9,12 +9,13 @@ export const Camera = {
       k = 1 - Math.exp(-5 * dt);
     this.forward(D);
     this.zoom = this.in?.alt && this.mode === 2;
-    this.cam.dist += (s.dist * (this.zoom ? 0.62 : this.melee ? 0.88 : 1) - this.cam.dist) * k;
+    const C = this.byStick ? this.mech.stick : null;
+    this.cam.dist += ((C ? C.dist : s.dist) * (this.zoom ? 0.62 : this.melee ? 0.88 : 1) - this.cam.dist) * k;
     this.cam.up += (s.up - this.cam.up) * k;
     this.cam.side += (s.side - this.cam.side) * k;
     this.fov = damp(
       this.fov,
-      (this.zoom ? 46 : s.fov) + clamp(this.vel.length() / 150) * 15 + (this.launch > 0 || this.rushT > 0 ? 14 : 0) - (this.focus || 0) * 9 - (this.mode === 0 ? this.hunt * 7 : 0) + (this.tightK || 0) * 6,
+      (this.zoom ? 46 : s.fov) + clamp(this.vel.length() / 150) * 15 + (this.launch > 0 || this.rushT > 0 ? 14 : 0) - (this.focus || 0) * 9 - (this.mode === 0 ? this.hunt * 7 : 0) + (this.tightK || 0) * 6 + (C && this.boosting ? 8 : 0),
       5,
       dt,
     );
@@ -39,6 +40,8 @@ export const Camera = {
       V.copy(this.vel).multiplyScalar(this.mode === 0 ? -0.062 : -0.055);
       if (this.dodge > 0) V.addScaledVector(this.dodgeV, (-0.04 * this.dodge) / this.mech.dodge.time);
       V.clampLength(0, 9);
+      // el avión se va hacia el lado del viraje y la cámara lo alcanza después
+      if (C) V.addScaledVector(R, -this.sx * 4.2).addScaledVector(UP, -this.sy * 1.8);
       const st = Math.min(dt, 0.05);
       this.lagV.addScaledVector(V.sub(this.lag), 46 * st).multiplyScalar(Math.exp(-8.5 * st));
       this.lag.addScaledVector(this.lagV, st);
@@ -92,7 +95,7 @@ export const Camera = {
     cam.rotation.set(
       this.pitch + wob(41, 67, 0) * 0.02 + P.x * hit,
       this.yaw + wob(37, 59, 1.7) * 0.02 + P.y * hit,
-      (fp ? this.bank * 0.75 : this.bank * (this.mode === 0 ? 0.24 + (this.tightK || 0) * 0.2 : 0.12) * save.settings.shake) +
+      (fp ? this.bank * 0.75 : this.bank * (this.mode === 0 ? (C ? 0.32 : 0.24) + (this.tightK || 0) * 0.2 : 0.12) * save.settings.shake) +
         wob(33, 71, 4.1) * 0.02 +
         (this.roll + P.z) * hit,
       'YXZ',

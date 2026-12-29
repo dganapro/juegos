@@ -64,6 +64,9 @@ const TOUCH_NAME = {
   squad: 'botón Maniobra',
 };
 
+// con el avión en la palanca cambian dos controles
+const PLANE_NAME = { boost: 'mantén el botón Turbo', back: 'palanca arriba', jump: 'botón Tonel' };
+
 export class Input {
   constructor(el) {
     this.el = el;
@@ -84,7 +87,7 @@ export class Input {
     this.usingPad = false;
     this.rumbleT = 0;
     // lo llena ui/touch.js: acciones pulsadas, palanca y arrastre para apuntar
-    this.touch = { on: false, held: new Set(), hit: new Set(), x: 0, y: 0, dx: 0, dy: 0, turn: 0 };
+    this.touch = { on: false, held: new Set(), hit: new Set(), x: 0, y: 0, dx: 0, dy: 0, turn: 0, plane: false }; // plane: la palanca pilota el avión
     addEventListener('keydown', (e) => {
       if (this.capture) {
         e.preventDefault();
@@ -183,7 +186,7 @@ export class Input {
         ?.catch?.(() => {});
   }
   label(a) {
-    if (this.touch.on) return TOUCH_NAME[a];
+    if (this.touch.on) return (this.touch.plane && PLANE_NAME[a]) || TOUCH_NAME[a];
     if (this.usingPad) {
       if (a === 'move') return 'el stick izquierdo';
       if (a === 'look') return 'el stick derecho';

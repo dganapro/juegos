@@ -621,10 +621,11 @@ export class View {
   quality() {
     const q = save.settings.quality;
     this.q = {
-      baja: { px: 0.8, sh: 0, bloom: false, ms: 0 },
-      media: { px: 1, sh: 1024, bloom: true, ms: 2 },
-      alta: { px: 1.5, sh: 2048, bloom: true, ms: 4, blur: true },
+      baja: { px: 0.8, mp: 0.9, sh: 0, bloom: false, ms: 2 },
+      media: { px: 1, mp: 1.7, sh: 1024, bloom: true, ms: 2 },
+      alta: { px: 1.5, mp: 2.6, sh: 2048, bloom: true, ms: 4, blur: true },
     }[q];
+    this.scale = 1;
     this.r.shadowMap.enabled = !!this.q.sh;
     this.r.shadowMap.type = THREE.PCFShadowMap;
     this.comp?.dispose();
@@ -647,12 +648,35 @@ export class View {
   size() {
     const w = innerWidth || 1280,
       h = innerHeight || 720;
-    this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5) * (this.q.px === 1.5 ? 1 : this.q.px));
+    // en un teléfono caben tres píxeles reales por cada uno del navegador: se dibujan tantos como permita la calidad (mp, en millones)
+    const dpr = devicePixelRatio || 1,
+      low = Math.min(dpr, 1.5) * (this.q.px === 1.5 ? 1 : this.q.px),
+      full = dpr > 1.5 ? Math.max(low, Math.min(dpr, Math.sqrt((this.q.mp * 1e6) / (w * h)))) : low;
+    this.floor = low / full;
+    this.r.setPixelRatio(full * Math.max(this.scale, this.floor));
     this.r.setSize(w, h, false);
     this.comp.setPixelRatio(this.r.getPixelRatio());
     this.comp.setSize(w, h);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
+  }
+  // Nitidez automática: si el equipo no llega a 50 cuadros por segundo, baja la resolución por pasos hasta el mínimo de la calidad.
+  // Cuenta el cuadro central de cada tanda, para que un tirón suelto no la baje. Solo baja: se vuelve a probar al empezar otra misión
+  pace(dt) {
+    if (this.floor >= 1 || dt > 0.25) return;
+    const f = (this.times ||= []);
+    if (f.push(dt) < 90) return;
+    const mid = f.sort((a, b) => a - b)[45];
+    f.length = 0;
+    if (mid < 1 / 50 || this.scale <= this.floor) return;
+    this.scale = Math.max(this.floor, this.scale * 0.84);
+    this.size();
+  }
+  fresh() {
+    this.times = [];
+    if (this.scale === 1) return;
+    this.scale = 1;
+    this.size();
   }
   use(scene) {
     this.blur = 0;

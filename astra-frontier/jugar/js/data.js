@@ -71,6 +71,9 @@ export const MECH = {
   // saltos y caídas de Titán: fall acelera la bajada y cut acorta el salto al soltar el botón
   air: { fall: 1.5, cut: 2.1, terminal: 105, jump: 40, kick: 20, cost: 12, coyote: 0.12, dive: 105, diveDamage: 55, diveRadius: 20, heavy: 46 },
   turnback: { time: 0.55, cost: 16 },
+  // el avión con la palanca (celular). yaw y pitch: giro por segundo a fondo; level: cuánto se endereza al soltar;
+  // lead: segundos que el morro se adelanta a la cámara; boost: velocidad del Turbo; look: segundos que respeta la vista movida con el otro dedo
+  stick: { yaw: 1.9, pitch: 1.25, max: 1.1, level: 1.1, lead: 0.2, boost: 1.15, slip: 10, dist: 18.5, look: 1.2, loop: 0.6 },
   // persecución en Interceptor: near y far, distancia de caza; angle, medio cono; hold, separación que mantiene
   chase: { near: 25, far: 230, angle: 0.24, time: 1.3, lose: 0.8, hold: 75, damage: 1.3, lock: 2 },
   // viraje cerrado: turn multiplica el giro; speed, velocidad a la que cae
@@ -152,6 +155,7 @@ export const WEAPONS = {
   },
   misiles: {
     name: 'Misiles guiados',
+    short: 'Misiles',
     damage: 40,
     mag: 24,
     regen: 0.55,
@@ -163,6 +167,7 @@ export const WEAPONS = {
   },
   canon: {
     name: 'Cañón pesado',
+    short: 'Cañón',
     damage: 170,
     rate: 1.1,
     speed: 330,

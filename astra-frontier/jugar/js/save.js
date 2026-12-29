@@ -24,7 +24,7 @@ export const fresh = () => ({
   daily: { day: '', best: 0, won: false, total: 0 }, // operación del día
   upgrades: { motores: 0, blindaje: 0, armamento: 0, energia: 0, sensores: 0 },
   settings: { sens: 1, invert: false, music: 0.5, sfx: 0.8, quality: 'alta', tv: false, adapt: true, shake: 1, calm: false, fps: false, tutorial: true, scenes: true, binds: {},
-    assist: 'normal', autofire: false, raw: false, rumble: true, keycaps: true, easyTurn: true, simple: true, pad: {}, layout: {},
+    assist: 'normal', autofire: false, raw: false, rumble: true, keycaps: true, easyTurn: true, planeStick: true, planeInvert: false, simple: true, pad: {}, layout: {},
     ...Object.fromEntries(Object.entries(TUNE).map(([k, t]) => [k, t[3]])) },
 });
 
@@ -123,6 +123,8 @@ export function sanitize(raw) {
     rumble: bool,
     keycaps: bool,
     easyTurn: bool,
+    planeStick: bool,
+    planeInvert: bool,
     simple: bool,
     pad: isObj,
     layout: isObj,

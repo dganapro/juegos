@@ -1,5 +1,5 @@
 // JUGADOR: Vuelo, flotación, marcha, dash, saltos y caídas.
-import { clamp, damp, lerp, angDiff, smooth } from '../core.js';
+import { clamp, damp, lerp, angDiff, smooth, save } from '../core.js';
 import { V, F, R, v3 } from '../scratch.js';
 import { play } from '../audio.js';
 
@@ -76,8 +76,42 @@ export const Locomotion = {
     this.rush(this.vel, T.time * 0.7);
   },
 
+  // el avión entero con la palanca: a los lados vira, arriba sube y abajo baja. Al soltarla se endereza solo.
+  // Mueve la mira y el avión se adelanta a ella, así apuntado, imán y persecución funcionan igual
+  steer(dt, t, look) {
+    const C = this.mech.stick,
+      W = this.game.world,
+      ease = (v) => Math.sign(v) * Math.abs(v) ** 1.35,
+      up = save.settings.planeInvert ? -1 : 1,
+      slow = this.aimed && !this.boosting ? 0.8 : 1;
+    if (look.x || look.y) this.lookT = C.look;
+    else this.lookT = Math.max(0, (this.lookT || 0) - dt);
+    this.sx = damp(this.sx, ease(t.x), 16, dt);
+    this.sy = damp(this.sy, ease(t.y) * up, 16, dt);
+    const x = this.sx * C.yaw * slow * dt,
+      y = this.sy * C.pitch * slow * dt;
+    this.yaw -= x;
+    const was = this.pitch;
+    if (Math.abs(this.sy) > 0.04) this.pitch = clamp(was + y, -C.max, C.max);
+    else if (!this.aimed && !this.chosen && !this.lookT) this.pitch = damp(this.pitch, 0, C.level, dt);
+    // cerca del suelo o del techo la palanca pierde fuerza: no se estrella quien está aprendiendo
+    const reach = Math.max(60, this.vel.length()) * 1.1,
+      low = this.pos.y - this.foot - Math.max(this.floorY ?? 0, W.abyss ?? -1e4),
+      high = W.ceil - this.pos.y;
+    const lo = -Math.asin(clamp((low - 12) / reach, -0.2, 1)), // demasiado bajo, además sube un poco
+      hi = Math.asin(clamp((high - 4) / reach));
+    if (this.pitch < lo) this.pitch = Math.max(this.pitch, was);
+    else if (this.pitch > hi) this.pitch = Math.min(this.pitch, was);
+    this.pitch = damp(this.pitch, clamp(this.pitch, lo, hi), 9, dt);
+    this.climb = Math.abs(this.sy) > 0.04 ? clamp((this.pitch - was) / Math.max(dt, 1e-3), -C.pitch, C.pitch) : 0;
+    // el imán afloja mientras pilotas, igual que al mover la mira
+    look.x += x;
+    look.y -= y;
+  },
+
   fly(dt, i, s, sp, mv) {
-    if (i.jumpP && mv.y < -0.3) this.turnback();
+    const C = this.byStick ? this.mech.stick : null;
+    if (i.jumpP && (i.loop || mv.y < -0.3)) this.turnback();
     else if (i.jumpP || i.downP) this.startDodge(mv.x || (this.bank > 0 ? -1 : 1), 0, 1);
     if (this.turnT > 0) {
       const T = this.mech.turnback.time,
@@ -101,10 +135,12 @@ export const Locomotion = {
         : tight
           ? this.mech.hardTurn.speed
           : this.boosting
-            ? s.boost
+            ? s.boost * (C ? C.boost : 1)
             : mv.y < -0.2
               ? s.brake
-              : lerp(s.speed * 0.82, s.speed, clamp(mv.y));
+              : C
+                ? s.speed
+                : lerp(s.speed * 0.82, s.speed, clamp(mv.y));
     v = this.pace(v, s, mv);
     this.spd = damp(this.spd ?? s.speed, v * sp, s.accel, dt);
     if (this.trans > 0 || this.launch > 0.5) this.spd = Math.max(this.spd, this.vel.length());
@@ -112,9 +148,12 @@ export const Locomotion = {
     this.spd += -Math.sin(this.pit) * 38 * dt;
     // giro con inercia; frenar cierra el viraje
     const hard = tight ? this.mech.hardTurn.turn : mv.y < -0.2 ? 1.75 : this.boosting ? 0.82 : 1;
-    const a = angDiff(this.heading, this.yaw);
-    this.yr = damp(this.yr, clamp(a * 4.4, -2.1, 2.1) * hard, 7, dt);
-    this.pr = damp(this.pr, clamp((this.pitch - this.pit) * 4.4, -1.9, 1.9) * hard, 7, dt);
+    // con la palanca, el morro entra en el viraje antes que la cámara
+    const a = angDiff(this.heading, this.yaw - (C ? this.sx * C.yaw * C.lead : 0)),
+      b = this.pitch - this.pit + (C ? (this.climb || 0) * C.lead : 0),
+      [gain, max, grip] = C ? [7, 3, 14] : [4.4, 2, 7];
+    this.yr = damp(this.yr, clamp(a * gain, -max * 1.05, max * 1.05) * hard, grip, dt);
+    this.pr = damp(this.pr, clamp(b * gain, -max * 0.95, max * 0.95) * hard, grip, dt);
     if (this.turnT > 0) this.yr = this.pr = 0;
     this.heading += this.yr * dt;
     this.pit = clamp(this.pit + this.pr * dt, -1.4, 1.4);
@@ -134,9 +173,9 @@ export const Locomotion = {
       -Math.cos(this.heading) * Math.cos(this.pit),
     )
       .multiplyScalar(this.spd)
-      .addScaledVector(R, mv.x * 34 * sp);
+      .addScaledVector(R, mv.x * (C ? C.slip : 34) * sp);
     // la masa sigue su trayectoria: el morro gira antes que el vuelo
-    this.vel.lerp(V, 1 - Math.exp(-(tight ? 6 : this.boosting ? 2.6 : 3.6) * dt));
+    this.vel.lerp(V, 1 - Math.exp(-(tight ? 6 : C ? 5.5 : this.boosting ? 2.6 : 3.6) * dt));
     this.thrust = damp(this.thrust, this.boosting || this.launch > 0 ? 1.1 : 0.55, 6, dt);
   },
 

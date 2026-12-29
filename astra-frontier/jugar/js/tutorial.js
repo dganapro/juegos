@@ -4,7 +4,7 @@ import { play } from './audio.js';
 
 // wait: la primera oleada no empieza hasta superarlo. wave: oleada en la que aparece. max: segundos antes de seguir.
 const STEPS = [
-  { wait: true, max: 25, text: (k) => `Muévete con ${k('move')} y apunta con ${k('look')}`, done: (T) => T.moved > 0.8 && T.turned > 0.7 },
+  { wait: true, max: 25, text: (k, G) => (G.player.byStick ? 'Pilota con la palanca: a los lados vira, arriba sube y abajo baja' : `Muévete con ${k('move')} y apunta con ${k('look')}`), done: (T) => T.moved > 0.8 && T.turned > 0.7 },
   { wait: true, max: 20, text: (k) => `Acelera: ${k('boost')}`, done: (T) => T.boosted > 0.5 },
   { wait: true, max: 25, text: (k) => `Cambia de forma: ${k('transform')}`, done: (T, G) => G.stats.transforms > 0 },
   { wave: 0, max: 40, text: (k) => `Dispara a los exploradores: ${k('fire')}`, done: (T, G) => G.player.shotsHit >= 6 },
@@ -43,12 +43,12 @@ export class Tutorial {
       return;
     }
     if ((s.wave ?? -1) > G.wave) return G.ui.hint(null);
-    if (Math.hypot(P.in?.m.x || 0, P.in?.m.y || 0) > 0.2) this.moved += dt;
+    if (Math.hypot(P.in?.m.x || 0, P.in?.m.y || P.sy || 0) > 0.2) this.moved += dt;
     if (this.yaw !== null) this.turned += Math.abs(P.yaw - this.yaw);
     this.yaw = P.yaw;
     if (P.boosting) this.boosted += dt;
     this.t += dt;
-    G.ui.hint(s.text((a) => G.input.label(a)), this.i, STEPS.length);
+    G.ui.hint(s.text((a) => G.input.label(a), G), this.i, STEPS.length);
     const ok = s.done(this, G);
     if (!ok && this.t < s.max) return;
     if (ok) {

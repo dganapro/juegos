@@ -44,7 +44,9 @@ const NOW = {
 };
 
 const TOUCH_KEYS = [
-  ['Pulgar izquierdo', 'mover y, en Interceptor, virar; hasta el borde, impulso'],
+  ['Palanca', 'en Interceptor pilota el avión: a los lados vira, arriba sube y abajo baja'],
+  ['Turbo', 'mantenlo para acelerar el avión'],
+  ['En Asalto y Titán', 'la palanca mueve; hasta el borde, impulso'],
   ['Pulgar derecho', 'arrastrar para apuntar; déjalo a un lado y sigues girando'],
   ['Dos toques', 'a la derecha, sin botón: elegir objetivo y girar hacia él'],
   ['Dash', 'en Titán, mantenlo para el escudo'],
@@ -363,7 +365,7 @@ export const Menus = {
             .map((k) => bind('padbind', k, `<kbd class="cap" data-pad="${I.padButton(k)}">${padName(I.padButton(k), I.pad?.id)}</kbd>`))
             .join('')}</div>`,
         touch: () =>
-          `${check('easyTurn', 'Giro fácil')}${check('simple', 'Menos botones')}${range('touchSize', 'Tamaño de los botones', TUNE.touchSize)}${range('touchAlpha', 'Opacidad', TUNE.touchAlpha)}<button class="go" data-go="edit">Mover los botones</button><div class="keys">${TOUCH_KEYS}</div>`,
+          `${check('planeStick', 'Avión con la palanca')}${check('planeInvert', 'Palanca invertida: arriba baja')}${check('easyTurn', 'Giro fácil')}${check('simple', 'Menos botones')}${range('touchSize', 'Tamaño de los botones', TUNE.touchSize)}${range('touchAlpha', 'Opacidad', TUNE.touchAlpha)}<button class="go" data-go="edit">Mover los botones</button><div class="keys">${TOUCH_KEYS}</div>`,
       }[tab];
     this.panel(
       `<div class="sheet wide ctl"><h2>Controles</h2><div class="levels" role="group" aria-label="Nivel de ayuda">${Object.entries(ASSIST)

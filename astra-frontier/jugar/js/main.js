@@ -237,7 +237,7 @@ class App {
     this.input.onClear = () => this.touch.release();
     if (isNew) {
       // primera vez: ajustes prudentes en un teléfono y respeto por la preferencia de menos movimiento
-      if (this.input.touch.on) Object.assign(save.settings, PRESET.facil, { assist: 'facil', quality: 'baja' });
+      if (this.input.touch.on) Object.assign(save.settings, PRESET.facil, { assist: 'facil', quality: 'media' });
       save.settings.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     }
     this.view = new View(cv);
@@ -517,6 +517,7 @@ class App {
     try {
       await Promise.all([save.unit, ...squadFor(save.unit).map((s) => s.unit)].map((u) => loadUnit(u)));
       this.ui.hide();
+      this.view.fresh();
       this.game = new Game(this.view, this.input, this.ui, this.mi, checkpoint, intro);
       save.played = true;
       persist();
@@ -600,6 +601,7 @@ class App {
     const n = Math.max(1, Math.ceil(total * 30));
     for (let i = 0; i < n; i++) this.tick(total / n);
     this.view.render();
+    if (this.game?.state === 'play' && !this.paused && this.game.time > 3) this.view.pace(dt);
     this.fps(dt);
   }
   // cuadros por segundo y peor cuadro de cada segundo, para medir en cada equipo
@@ -610,7 +612,7 @@ class App {
     f.t += dt;
     f.max = Math.max(f.max, dt);
     if (f.t < 1) return;
-    if (save.settings.fps) f.el.textContent = `${Math.round(f.n / f.t)} FPS, peor cuadro ${Math.round(f.max * 1000)} ms`;
+    if (save.settings.fps) f.el.textContent = `${Math.round(f.n / f.t)} FPS, peor cuadro ${Math.round(f.max * 1000)} ms, ${this.view.r.domElement.width} × ${this.view.r.domElement.height}`;
     f.n = f.t = f.max = 0;
   }
 }

@@ -115,6 +115,7 @@ body.touch:has(#hud:not([hidden])):has(#screen[hidden]):not(:has(#letter.on)) #t
 #t-skill1{--d:54px;--x:118px;--y:196px;--c:#7ff0d0!important}#t-skill2{--d:54px;--x:186px;--y:182px;--c:#7ff0d0!important}#touch button.wait{opacity:.5}
 body:not(:has(#hud[data-mode=titan])) :is(#t-melee,#t-shield){display:none!important}
 body:has(#hud[data-mode=interceptor]) #t-down{display:none!important}
+#t-boost{--d:70px;--x:146px;--y:132px;--c:#ff8a3d!important}body:not(.plane) #t-boost,body.edit #t-boost{display:none!important}
 #touch #t-pause{--k1:1;--d:46px;right:calc(var(--r) + 126px);top:10px;bottom:auto}#touch #t-pause::before{content:"";width:14px;height:16px;border:solid #e6f7fa;border-width:0 5px}#t-pause .ic{display:none}
 #t-radar{position:absolute;right:calc(var(--r) + 10px);top:8px;width:108px;height:108px;border-radius:50%}
 #stick{position:absolute;left:0;top:0;width:0;height:0}#stick.rest{left:calc(var(--l) + 104px);top:calc(100% - 96px);opacity:.5}
@@ -218,3 +219,7 @@ body.edit #touch{z-index:2;pointer-events:none}body.edit #touch button{pointer-e
 @media(max-height:720px) and (min-width:901px){.main .best{display:none}}
 @media(max-height:680px) and (min-width:901px){.main .title h1{font-size:40px}.main .title p{font-size:20px;margin-bottom:8px}.main .menu{gap:5px}}
 @media(max-height:600px) and (min-width:901px){.main .title h1{font-size:30px}.main .title p{font-size:18px;margin-bottom:4px}}
+/* celular: los datos flotan sobre la escena, sin placas que la tapen */
+.touch #hud :is(#unit,#top,#hpbox){background:none;clip-path:none;text-shadow:0 1px 3px #020a10,0 0 8px rgba(2,10,16,.8)}
+.touch #unit{padding:0!important}.touch #modes li{background:rgba(5,26,39,.62);color:var(--ink);text-shadow:none}.touch #modes li.on{background:var(--ac);color:#140b06}
+.touch #top{top:4px;padding:0!important;gap:14px;align-items:baseline}.touch #hpbox{top:30px;padding:0 4px;width:210px}.touch #hpbox p:nth-of-type(2){right:4px;top:0}.touch #hpbox .bar{background:rgba(4,16,26,.6)}

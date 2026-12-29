@@ -42,18 +42,22 @@ export class Touch {
     document.body.classList.toggle('simple', s.simple);
     box.style.setProperty('--k', k);
     box.style.setProperty('--alpha', s.touchAlpha);
+    if (!s.planeStick) this.plane(false);
     for (const id of TOUCH_BUTTONS) {
       const b = $(`#t-${id}`),
         p = s.layout[id];
       if (!p) {
         b.style.removeProperty('--x');
         b.style.removeProperty('--y');
+        if (id === 'down') for (const k of ['--x', '--y']) $('#t-boost').style.removeProperty(k);
         continue;
       }
       // guardado en otra pantalla: nunca queda fuera de esta
       const m = parseFloat(getComputedStyle(b).getPropertyValue('--d')) / 2;
       b.style.setProperty('--x', `${clamp(p.x, m, Math.max(m, innerWidth / k - m))}px`);
       b.style.setProperty('--y', `${clamp(p.y, m, Math.max(m, innerHeight / k - m))}px`);
+      // Turbo ocupa el sitio de Dash: nunca se ven a la vez
+      if (id === 'down') for (const k of ['--x', '--y']) $('#t-boost').style.setProperty(k, b.style.getPropertyValue(k));
     }
   }
   // editor: cada botón se arrastra a su sitio
@@ -150,7 +154,8 @@ export class Touch {
       this.t.x = (dx / RADIUS) * k;
       this.t.y = (-dy / RADIUS) * k;
       if (l < 0.18) this.t.x = this.t.y = 0;
-      this.boost(l > EDGE);
+      // en el avión acelera su botón: llevar la palanca a fondo es virar a tope
+      if (!this.t.plane) this.boost(l > EDGE);
       this.drawStick(f.x, f.y, dx * k, dy * k);
     } else if (f.aim) {
       const easy = save.settings.easyTurn,
@@ -183,7 +188,7 @@ export class Touch {
     this.turn();
     if (f.stick) {
       this.t.x = this.t.y = 0;
-      this.boost(false);
+      if (!this.t.plane) this.boost(false);
       this.restStick();
     }
   }
@@ -223,6 +228,13 @@ export class Touch {
     this.stick.style.transform = `translate(${x}px,${y}px)`;
     this.stick.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
   }
+  // en Interceptor la palanca pilota el avión entero y aparece Turbo
+  plane(on) {
+    if (this.t.plane === on) return;
+    this.t.plane = on;
+    document.body.classList.toggle('plane', on);
+    this.boost([...this.fingers.values()].some((f) => f.act === 'boost'));
+  }
   // rótulos y munición de los botones según la forma
   draw(ui, g) {
     const P = g.player,
@@ -232,7 +244,9 @@ export class Touch {
     ui.set('#t-fire i', save.settings.autofire ? `Auto ${n(s.primary)}` : String(n(s.primary)));
     const load = (id) => (P.reloadT[id] > 0 ? 1 - P.reloadT[id] / WEAPONS[id].reload : P.ammo[id] / WEAPONS[id].mag),
       dodge = P.dodgeCd > 0 ? 1 - P.dodgeCd / (P.mech.dodge.time + P.mech.dodge.cooldown) : 1;
+    this.plane(P.mode === 0 && this.t.on && save.settings.planeStick);
     this.icons(P.mode);
+    this.ring('#t-boost', P.energy / 100);
     this.ring('#t-fire', load(s.primary));
     this.ring('#t-alt', load(s.secondary));
     this.ring('#t-jump', P.mode === 0 ? dodge : 1);
@@ -242,7 +256,7 @@ export class Touch {
     // se enciende con un enemigo en la mira, y «Objetivo» mientras sigues a uno
     ui.lit('#t-fire', !!P.aimed);
     ui.lit('#t-next', !!P.chosen);
-    ui.set('#t-alt b', WEAPONS[s.secondary].name);
+    ui.set('#t-alt b', WEAPONS[s.secondary].short || WEAPONS[s.secondary].name);
     ui.set('#t-alt i', String(n(s.secondary)));
     ui.set('#t-jump b', ['Tonel', 'Subir', 'Saltar'][P.mode]);
     ui.set('#t-down b', ['', 'Bajar', 'Dash'][P.mode]);
