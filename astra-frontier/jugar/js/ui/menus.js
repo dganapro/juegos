@@ -28,6 +28,7 @@ import { applyVolume } from '../audio.js';
 import { MASTERY, challengesOf, jobOf, jobs, levelOf, masteryOf, medals, missionAt, nextPrize, opensAt, passes, prizes, titleOf, today, unlocked, zoneOpen } from '../progress.js';
 import { portrait } from './portraits.js';
 import { offline } from '../offline.js';
+import { native } from '../native.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -205,7 +206,7 @@ export const Menus = {
     this.tint(u);
     this.panel(
       `<div class="left"><div class="title"><h1>Astra Frontier</h1><p>Variable War</p></div><button class="lvlgo" data-go="career" aria-label="Carrera de piloto">${this.level()}</button>
-      <nav class="menu">${k ? b('resumeRun', `Continuar: misión ${MISSIONS[k.mission || 0].code}, oleada ${k.wave + 1}`) : ''}${b('brief', 'Nueva campaña', 'class="go" data-v="0" autofocus')}${b('brief', 'Misión 02: Sky Breaker', 'data-v="1"')}${b('missions', 'Misiones y desafíos')}${b('survival', 'Supervivencia')}${zoneOpen(save, { needs: 'm01' }) ? b('brief', `Operación del día<small>${day.rules.map((r) => r.name).join(' y ')}${save.daily.won ? ', cumplida' : ''}</small>`, `class="day" data-v="${DAILY.id}"`) : ''}${b('hangar', 'Hangar y mejoras')}${b('units', 'Pilotos')}${b('controls', 'Controles')}${b('settings', 'Configuración')}${b('credits', 'Créditos')}</nav><p id="offline" class="foot" hidden></p>
+      <nav class="menu">${k ? b('resumeRun', `Continuar: misión ${MISSIONS[k.mission || 0].code}, oleada ${k.wave + 1}`) : ''}${b('brief', 'Nueva campaña', 'class="go" data-v="0" autofocus')}${b('brief', 'Misión 02: Sky Breaker', 'data-v="1"')}${b('missions', 'Misiones y desafíos')}${b('survival', 'Supervivencia')}${zoneOpen(save, { needs: 'm01' }) ? b('brief', `Operación del día<small>${day.rules.map((r) => r.name).join(' y ')}${save.daily.won ? ', cumplida' : ''}</small>`, `class="day" data-v="${DAILY.id}"`) : ''}${b('hangar', 'Hangar y mejoras')}${b('units', 'Pilotos')}${b('controls', 'Controles')}${b('settings', 'Configuración')}${b('credits', 'Créditos')}${native === 'windows' ? b('exit', 'Salir del juego') : ''}</nav><p id="offline" class="foot" hidden></p>
       ${best.length ? `<p class="foot best">${best.map(([x, m]) => `Misión ${x.code}: ${fmt(m.best)}, rango ${m.rank}`).join('<br>')}</p>` : ''}</div>
       <section class="card-unit"><h2>${u.name}</h2><p class="role">${u.code}. ${u.role}</p><p>${u.text}</p>${this.bars(u)}<p class="sp"><b>${u.special.name}</b>${u.special.text}</p>${u.skills.map((s) => `<p class="sp"><b>${s.name}</b>${s.text}</p>`).join('')}
       <div class="pilot">${portrait(u.pilot)}<p><b>${c.name}</b>${c.role}</p></div></section>${this.strip()}`,
@@ -320,7 +321,7 @@ export const Menus = {
       // la partida solo se sustituye desde el menú, nunca a mitad de una misión
       file = back === 'menu' ? '<p class="note">Copia de tu partida: guárdala en un archivo para pasarla a otro equipo.</p><div class="row"><button data-go="export">Exportar partida</button><button data-go="import">Importar partida</button></div>' : '';
     this.panel(
-      `<div class="sheet wide"><h2>Configuración</h2><div class="cols"><div>${rng('music', 'Música', 0, 1, 0.05)}${rng('sfx', 'Efectos', 0, 1, 0.05)}${rng('shake', 'Vibración de cámara', 0, 1, 0.1)}${chk('adapt', 'Dificultad adaptativa')}${chk('tv', 'Imagen de TV retro')}${chk('calm', 'Reducir destellos')}${chk('fps', 'Mostrar FPS')}${chk('tutorial', 'Tutorial en la misión 01')}${chk('scenes', 'Escenas entre pilotos')}<label>Calidad gráfica<select id="s-quality">${['baja', 'media', 'alta'].map((q) => `<option ${q === s.quality ? 'selected' : ''}>${q}</option>`).join('')}</select></label><p class="note">El cambio de sombras se aplica al empezar la siguiente misión.</p>${file}</div><div><h3>Controles</h3><p>Nivel de ayuda, sensibilidad, teclas, botones del mando y posición de los botones del celular.</p><button data-go="controls">Abrir controles</button></div></div><div class="row"><button class="back" data-go="${back}">Volver</button></div></div>`,
+      `<div class="sheet wide"><h2>Configuración</h2><div class="cols"><div>${rng('music', 'Música', 0, 1, 0.05)}${rng('sfx', 'Efectos', 0, 1, 0.05)}${rng('shake', 'Vibración de cámara', 0, 1, 0.1)}${chk('adapt', 'Dificultad adaptativa')}${chk('tv', 'Imagen de TV retro')}${chk('calm', 'Reducir destellos')}${chk('fps', 'Mostrar FPS')}${chk('tutorial', 'Tutorial en la misión 01')}${chk('scenes', 'Escenas entre pilotos')}<label>Calidad gráfica<select id="s-quality">${['baja', 'media', 'alta'].map((q) => `<option ${q === s.quality ? 'selected' : ''}>${q}</option>`).join('')}</select></label><p class="note">El cambio de sombras se aplica al empezar la siguiente misión.${native === 'windows' ? ' F11 cambia entre pantalla completa y ventana.' : ''}</p>${file}</div><div><h3>Controles</h3><p>Nivel de ayuda, sensibilidad, teclas, botones del mando y posición de los botones del celular.</p><button data-go="controls">Abrir controles</button></div></div><div class="row"><button class="back" data-go="${back}">Volver</button></div></div>`,
     );
     for (const k of ['music', 'sfx', 'shake'])
       $('#s-' + k).oninput = (e) => {

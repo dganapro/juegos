@@ -9,6 +9,7 @@ import { UI } from './ui/ui.js';
 import { Input, save, persist, exportSave, readSave, replaceSave, isNew, damp, rand } from './core.js';
 import { PRESET } from './assist.js';
 import { Touch } from './ui/touch.js';
+import { native, quit, saveFile, startNative } from './native.js';
 import { offline, startOffline, update } from './offline.js';
 import { MODULES, PAINTS, UNITS, UPGRADE_COST, unitOf } from './data.js';
 import { missionAt, unlocked, zoneOpen } from './progress.js';
@@ -432,6 +433,9 @@ class App {
       case 'download':
         startOffline(true);
         break;
+      case 'exit':
+        quit();
+        break;
       case 'update':
         update();
         break;
@@ -458,10 +462,20 @@ class App {
         break;
     }
   }
+  // botón Atrás de Android: pausa, sigue o vuelve al menú anterior. false: no queda nada que cerrar
+  back() {
+    const find = (q) => document.querySelector(`#screen:not([hidden])${q}`);
+    if (this.game?.state === 'play' && !this.paused) this.pause();
+    else if (find(' .menu')) return false;
+    else ['.edit [data-go=controls]', ' .back', ' [data-go=resume]', ' [data-go=settings]', ' [data-go=menu]'].map(find).find(Boolean)?.click();
+    return true;
+  }
   exportSave() {
+    const name = `astra-frontier-partida-${new Date().toISOString().slice(0, 10)}.json`;
+    if (native === 'android') return saveFile(name, exportSave()).catch((e) => console.error(e));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
-    a.download = `astra-frontier-partida-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
@@ -609,6 +623,7 @@ try {
   window.ASTRA.audio = audioState;
   load.remove();
   startOffline();
+  startNative();
 } catch (e) {
   console.error(e);
   document.querySelector('#load').textContent =

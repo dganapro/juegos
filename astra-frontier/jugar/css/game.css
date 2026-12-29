@@ -69,6 +69,9 @@ small{display:block;font:400 14px/1.35 Saira;opacity:.8}em{font-style:normal;fon
 #order{margin-top:6px;color:var(--glow)}#fly{white-space:pre;color:var(--mute);font-variant-numeric:tabular-nums}
 #say{top:134px}#hud:has(#boss:not([hidden])) #say{top:164px}
 @media(max-height:1100px) and (min-width:901px){.main .menu{grid-template-columns:1fr 1fr;width:min(420px,42vw)}.main .menu [data-go=resumeRun],.main .menu .day{grid-column:1/-1}#screen.main{grid-template-columns:minmax(230px,420px) 1fr minmax(250px,320px)}}
+@media(max-height:900px) and (min-width:901px){.main .title h1{font-size:46px}.main .title p{margin:0 0 8px}.main .best,.card-unit .pilot{display:none}}
+@media(max-height:740px) and (min-width:901px){.left{align-self:start}.main .title{display:flex;gap:12px;align-items:baseline}.main .title h1{font-size:30px}.main .title p{font-size:18px;margin:0 0 4px}}
+@media(max-height:640px) and (min-width:901px){.main .menu{gap:5px}.main .menu button{min-height:40px;padding-block:2px}}
 .pad input:focus,.pad select:focus{outline:3px solid var(--cy);outline-offset:3px}
 #guns .sk{font-size:14px!important}#boss .gd{height:4px;margin-top:3px}#bgd{background:#ffd24a}
 .moves{display:grid;gap:7px;margin-bottom:14px}.moves p{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;margin:0;font-size:15px}
@@ -214,3 +217,4 @@ body.edit #touch{z-index:2;pointer-events:none}body.edit #touch button{pointer-e
 @media(max-height:800px) and (min-width:901px){.main .menu .day{grid-column:auto}.main .menu .day small{display:none}.main .title h1{font-size:56px}.card-unit .pilot{display:none}}
 @media(max-height:720px) and (min-width:901px){.main .best{display:none}}
 @media(max-height:680px) and (min-width:901px){.main .title h1{font-size:40px}.main .title p{font-size:20px;margin-bottom:8px}.main .menu{gap:5px}}
+@media(max-height:600px) and (min-width:901px){.main .title h1{font-size:30px}.main .title p{font-size:18px;margin-bottom:4px}}

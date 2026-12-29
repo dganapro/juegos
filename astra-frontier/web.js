@@ -4,8 +4,8 @@
   // Instaladores. `url` vacía: la página dice «Disponible pronto» y no muestra botón.
   // Para Android, solo el APK con la clave definitiva: el de prueba no se puede actualizar a él.
   const GETS = [
-    { name: 'Navegador', text: 'Sin instalar nada. Ábrelo en Chrome o Edge y empieza a jugar.', url: GAME, label: 'Jugar en línea', note: 'Necesita conexión a internet.' },
-    { name: 'Windows', text: 'Se instala sin permisos de administrador y se abre a pantalla completa.', url: '', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '', sha: '' },
+    { name: 'Navegador', text: 'Sin instalar nada. Ábrelo en Chrome o Edge y empieza a jugar.', url: GAME, label: 'Jugar en línea', note: 'La primera vez descarga el juego. Después también abre sin conexión.' },
+    { name: 'Windows', text: 'Se instala sin permisos de administrador y se abre a pantalla completa.', url: 'descargas/Astra-Frontier-0.12.0-Windows.exe', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '12 MB', sha: '6bf848d9bf86d2722c486fcfed75af2184b9d56197e687fa72b5e9421d652bea' },
     { name: 'Android', text: 'Para Android 8 o superior, con el teléfono en horizontal. Control táctil en pruebas.', url: '', label: 'Descargar APK', note: 'Al abrirlo, Android te pedirá permiso para instalar aplicaciones de esta fuente.', size: '', sha: '' },
   ];
   const $ = (id) => document.getElementById(id);

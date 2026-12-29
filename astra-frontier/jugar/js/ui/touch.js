@@ -3,6 +3,7 @@
 import { WEAPONS } from '../data.js';
 import { clamp, save, persist } from '../core.js';
 import { TOUCH_BUTTONS } from '../assist.js';
+import { native } from '../native.js';
 import { icon } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -268,9 +269,9 @@ export class Touch {
     const ready = P.gauge >= 100 && !(P.overdrive > 0);
     if (this.ready !== ready) $('#t-special').classList.toggle('ready', (this.ready = ready));
   }
-  // pantalla completa en horizontal; iPhone no lo permite y se juega igual
+  // pantalla completa en horizontal; iPhone no lo permite y se juega igual. El APK ya abre así
   async full() {
-    if (!this.t.on || document.fullscreenElement) return;
+    if (native || !this.t.on || document.fullscreenElement) return;
     try {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
       await screen.orientation.lock('landscape');

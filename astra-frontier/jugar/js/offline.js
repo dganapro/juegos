@@ -1,5 +1,7 @@
 // SIN CONEXIÓN: registra sw.js y cuenta al menú en qué estado está la descarga.
 // Estados: no (no disponible), manual (ahorro de datos), bajando, listo, nueva (hay actualización) y error.
+import { native } from './native.js';
+
 export const offline = { state: 'no', part: 0, onChange: null };
 let reg = null;
 let asked = false;
@@ -12,7 +14,7 @@ const set = (state, part = 0) => {
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !new URLSearchParams(location.search).has('sw');
 
 export async function startOffline(force) {
-  if (!('serviceWorker' in navigator) || !isSecureContext || local) return;
+  if (!('serviceWorker' in navigator) || !isSecureContext || local || native) return; // instalado, el juego ya está entero en el equipo
   const sw = navigator.serviceWorker;
   try {
     const had = await sw.getRegistration();
