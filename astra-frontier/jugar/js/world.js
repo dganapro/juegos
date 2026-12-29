@@ -416,6 +416,7 @@ export class World {
     this.game = game;
     this.boxes = [];
     this.reactors = [];
+    this.gravity = 1; // respecto a la de Kessandra
     this.build();
   }
   // medidas y contenido del escenario; cada mundo redefine esta parte
@@ -507,30 +508,34 @@ export class World {
     m.frustumCulled = false;
     this.scene.add(m);
   }
-  city() {
+  // kinds: edificios del escenario; pickAt elige uno según la distancia al centro; keep: sitios que quedan libres
+  city({
+    kinds: KINDS = KIND,
+    count = 78,
+    tall = 'torre',
+    keep = [
+      [-120, -70],
+      [130, -40],
+      [10, 150],
+    ],
+    pickAt = (r) =>
+      r > 300
+        ? pick(['torre', 'torre', 'silo', 'bloque', 'grua'])
+        : pick(['bloque', 'silo', 'refineria', 'torre', 'antena', 'grua']),
+  } = {}) {
     const spots = [],
-      kinds = Object.keys(KIND),
+      kinds = Object.keys(KINDS),
       list = Object.fromEntries(kinds.map((k) => [k, []]));
     let guard = 0;
-    while (spots.length < 78 && guard++ < 4000) {
+    while (spots.length < count && guard++ < 4000) {
       const x = rand(-470, 470),
         z = rand(-470, 470),
         r = Math.hypot(x, z);
       if (r > 480 || r < 62) continue;
-      if (
-        [
-          [-120, -70],
-          [130, -40],
-          [10, 150],
-        ].some(([a, b]) => Math.hypot(x - a, z - b) < 62)
-      )
-        continue;
-      const k =
-          r > 300
-            ? pick(['torre', 'torre', 'silo', 'bloque', 'grua'])
-            : pick(['bloque', 'silo', 'refineria', 'torre', 'antena', 'grua']),
-        t = KIND[k],
-        s = rand(0.85, k === 'torre' ? 1.5 : 1.15),
+      if (keep.some(([a, b]) => Math.hypot(x - a, z - b) < 62)) continue;
+      const k = pickAt(r),
+        t = KINDS[k],
+        s = rand(0.85, k === tall ? 1.5 : 1.15),
         rad = Math.max(t.w, t.d) * s * 0.7;
       if (spots.some((o) => Math.hypot(o.x - x, o.z - z) < o.rad + rad + 13)) continue;
       spots.push({ x, z, rad });
@@ -539,7 +544,7 @@ export class World {
     }
     for (const k of kinds) {
       const b = new Builder();
-      KIND[k].b(b);
+      KINDS[k].b(b);
       const g = b.geos(),
         L = list[k];
       if (!L.length) continue;
@@ -550,7 +555,7 @@ export class World {
       if (g.glow) ms.push(new THREE.InstancedMesh(g.glow, glowMat, L.length));
       ms[0].castShadow = ms[0].receiveShadow = true;
       L.forEach((o, i) => {
-        const t = KIND[k],
+        const t = KINDS[k],
           w = (o.rot ? t.d : t.w) * o.s,
           d = (o.rot ? t.w : t.d) * o.s;
         const box = {
@@ -560,6 +565,7 @@ export class World {
           hd: d / 2,
           h: t.h * o.s,
           hp: k === 'torre' ? 650 : 380,
+          solid: t.solid, // roca: ni se rompe ni se hunde
           max: 1,
           alive: true,
           sink: 0,
@@ -646,24 +652,28 @@ export class World {
       const ring = new Builder().torus(8.6, 0.5, 0x4fe8ff, { glow: 1.3, r: [Math.PI / 2, 0, 0] }).build();
       ring.position.y = 18;
       g.add(ring);
-      const box = { x, z, hw: 13, hd: 13, h: 34, alive: true, reactor: null };
-      const r = {
-        name,
-        g,
-        ring,
-        mat,
-        hp: OBJECTIVE.hp,
-        max: OBJECTIVE.hp,
-        top: 44,
-        alive: true,
-        pos: new THREE.Vector3(x, 17, z),
-        box,
-        alert: 0,
-      };
-      box.reactor = r;
-      this.boxes.push(box);
-      this.reactors.push(r);
+      this.objective(name, x, z, g, ring, mat);
     });
+  }
+  // da de alta algo que hay que defender
+  objective(name, x, z, g, ring, mat) {
+    const box = { x, z, hw: 13, hd: 13, h: 34, alive: true, reactor: null };
+    const r = {
+      name,
+      g,
+      ring,
+      mat,
+      hp: OBJECTIVE.hp,
+      max: OBJECTIVE.hp,
+      top: 44,
+      alive: true,
+      pos: new THREE.Vector3(x, 17, z),
+      box,
+      alert: 0,
+    };
+    box.reactor = r;
+    this.boxes.push(box);
+    this.reactors.push(r);
   }
   // los técnicos reparan entre oleadas lo que sigue en pie
   repair() {

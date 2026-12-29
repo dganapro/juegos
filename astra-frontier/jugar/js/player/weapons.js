@@ -242,6 +242,8 @@ export const Weapons = {
       G.shake(0.45);
       this.recoilV += 34;
       V.copy(F).multiplyScalar(-14 - (c.damage > 200 ? 12 : 0));
+      // con poca gravedad y sin apoyo, el cañón te lanza hacia atrás
+      if (!this.grounded) V.multiplyScalar(1 + (1 - G.world.gravity) * WEAPONS.canon.drift);
       this.vel.add(V);
     }
   },

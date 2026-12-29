@@ -237,16 +237,17 @@ export const Locomotion = {
     }
     const hover = i.jump && this.energy > 1 && this.vel.y < 20 && !this.slam && !this.dive;
     if (this.vel.y <= 0) this.leap = false;
-    this.vel.y -= s.gravity * (hover ? 1 : this.vel.y < 0 ? A.fall : this.leap && !i.jump ? A.cut : 1) * dt;
+    const g = this.game.world.gravity;
+    this.vel.y -= s.gravity * g * (hover ? 1 : this.vel.y < 0 ? A.fall : this.leap && !i.jump ? A.cut : 1) * dt;
     if (hover) {
-      this.vel.y += s.thrust * dt;
+      this.vel.y += (s.thrust - s.gravity * (1 - g)) * dt; // el empuje neto es el mismo en todas partes
       this.energy -= 24 * dt;
       this.eDelay = this.mech.energyDelay;
       this.hoverT = 1;
     }
     if (this.slam) this.vel.y = Math.min(this.vel.y, -85);
     else if (this.dive) this.vel.y = -A.dive;
-    else this.vel.y = Math.max(this.vel.y, -A.terminal);
+    else this.vel.y = Math.max(this.vel.y, -A.terminal * Math.sqrt(g));
   },
   // picado: baja a plomo y golpea al tocar suelo
   plunge(A) {

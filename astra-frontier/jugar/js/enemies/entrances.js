@@ -9,6 +9,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const P = v3();
 const L = v3();
 const A = v3();
+const V0 = v3();
 const RED = [2.8, 0.5, 0.8];
 const EMBER = [3, 1, 0.4];
 const SOOT = [0.05, 0.05, 0.09];
@@ -237,6 +238,78 @@ export function shipEntrance(game, ship, alt) {
       const pl = game.player;
       pl.yaw = Math.atan2(pl.pos.x - S.x, pl.pos.z - S.z);
       pl.pitch = 0;
+      pl.invuln = Math.max(pl.invuln, 2);
+    },
+  };
+}
+
+// MAREA-03: un surco cruza la explanada, el suelo revienta y el excavador se yergue y se abre
+export function mareaEntrance(game, boss) {
+  const { fx } = game;
+  const B = boss.pos;
+  const y = boss.yaw;
+  const dir = v3(-Math.sin(y), 0, -Math.cos(y));
+  const side = v3(dir.z, 0, -dir.x);
+  const at = (o, f, s, h) => o.set(B.x, 0, B.z).addScaledVector(dir, f).addScaledVector(side, s).setY(h);
+  const RISE = 2;
+  const ROAR = 4.2;
+  const ground = v3(B.x, 1.5, B.z);
+  const head = v3();
+  const top = B.y;
+  B.y = -46;
+  boss.open = 0;
+  const cue = cues([
+    [0.1, () => play('bigboom')],
+    [RISE, () => boss.erupt(B.x, B.z, 1.5)],
+    [RISE + 0.9, () => play('transform')],
+    [
+      ROAR,
+      () => {
+        play('alarm');
+        play('nova');
+        game.ui.bossIntro(true, boss.d);
+        fx.ring(boss.center(v3()), 110, EMBER, 0.9);
+        fx.blast.wave(B, 90, EMBER, 1, 0.25);
+        fx.dust(B.x, B.z, 20, 4);
+      },
+    ],
+  ]);
+  const film = shots(game, [
+    { to: RISE, shake: 0.4, fov: 54, at: (u, p, l) => (at(p, lerp(46, 40, u), -16, 4), l.copy(head)) },
+    { to: ROAR, shake: 0.5, fov: 70, roll: 0.08, at: (u, p, l) => (at(p, lerp(52, 60, u), lerp(20, 30, u), 6), l.copy(B).setY(Math.max(8, B.y + 6))) },
+    { to: 6.2, shake: 0.25, fov: 58, at: (u, p, l) => (at(p, lerp(66, 88, 1 - (1 - u) ** 3), lerp(-22, -14, u), lerp(16, 24, u)), l.copy(B).setY(B.y + 6).addScaledVector(side, 14)) },
+  ]);
+  game.ui.bossIntro(true, NONAME);
+  return {
+    t: 0,
+    dur: 6.2,
+    f(t, cam) {
+      boss.t = t;
+      B.y = t < RISE ? -46 : lerp(-46, top, 1 - (1 - clamp((t - RISE) / 1)) ** 3);
+      boss.lean = -0.7 * clamp((t - RISE - 0.8) / 0.6) + 1.1 * clamp((t - ROAR) / 0.25);
+      boss.open = smooth(clamp((t - ROAR) / 0.4));
+      cue(t);
+      if (t < RISE) {
+        // el surco se acerca desde lejos
+        at(head, lerp(-150, 0, t / RISE), lerp(50, 0, smooth(t / RISE)), 2);
+        for (let i = 0; i < 2; i++) fx.wake(head.x, 0, head.z, V0, 1.5);
+        if (rand() < 0.3) fx.blast.debris(head, 2, 1.1, 24, 18);
+      } else if (t < ROAR) fx.dust(ground.x + rand(-12, 12), ground.z + rand(-12, 12), 1, 2);
+      film(t, cam);
+    },
+    end() {
+      B.y = top;
+      boss.lean = 0;
+      boss.open = 1;
+      boss.intro = false;
+      boss.t = 0;
+      boss.go('abierto');
+      boss.cd = 1.6;
+      boss.pose(0);
+      game.ui.bossIntro(false, boss.d);
+      const pl = game.player;
+      pl.yaw = Math.atan2(pl.pos.x - B.x, pl.pos.z - B.z);
+      pl.pitch = 0.05;
       pl.invuln = Math.max(pl.invuln, 2);
     },
   };

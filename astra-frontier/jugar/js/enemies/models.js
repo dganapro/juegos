@@ -149,6 +149,71 @@ export const MODEL = {
           { p: [0, 0, 4.2], axis: 'y' },
         ),
   },
+  // escudero: cuerpo bajo y ancho tras una placa de dos hojas
+  escudero: {
+    body: (b) => {
+      b.loft(
+        [
+          [-2.4, 3.4, 2.4],
+          [0.4, 6.2, 3.8],
+          [3, 4.6, 3],
+          [4.4, 2, 1.6],
+        ],
+        SH,
+        { c: 0.3 },
+      )
+        .loft(
+          [
+            [-1, 3.6, 1, 0, 2.2],
+            [3, 2.8, 1, 0, 2],
+          ],
+          SH2,
+        )
+        // espalda sin blindar: la luz señala dónde pegar
+        .ball(1.5, HOT, { p: [0, 0.6, 3.9], glow: 2.1 });
+      for (const s of [1, -1])
+        b.loft(
+          [
+            [-5, 0.9, 0.9],
+            [-1, 1.5, 1.5],
+          ],
+          BONE,
+          { p: [2.6 * s, 0.4, 0] },
+        ).ball(0.45, RED, { p: [0.9 * s, 1.9, -2], glow: 2 });
+    },
+    plate: (b) => {
+      for (const s of [1, -1])
+        b.loft(
+          [
+            [-6.4, 5.4, 0.9, 0, 0.6],
+            [-3, 6.8, 1.3],
+            [5, 6.8, 1.3],
+            [8.6, 4, 0.9, -0.8, 0.8],
+          ],
+          SH2,
+          { p: [3.4 * s, 0, 0], r: [0, -0.24 * s, 0], s: [s, 1, 1], axis: 'y' },
+        )
+          .loft(
+            [
+              [-4.6, 0.5, 1.9],
+              [6.6, 0.5, 1.7],
+            ],
+            BONE,
+            { p: [6.5 * s, 0, 0.75], r: [0, -0.24 * s, 0], axis: 'y' },
+          )
+          .loft(
+            [
+              [-3.6, 0.4, 1.6],
+              [6, 0.4, 1.6],
+            ],
+            0x59c8ff,
+            { p: [2.6 * s, 0, -0.1], r: [0, -0.24 * s, 0], axis: 'y', glow: 1.5 },
+          );
+    },
+    get leg() {
+      return MODEL.walker.leg;
+    },
+  },
   siege: {
     body: (b) => {
       b.loft(

@@ -63,6 +63,51 @@ export const STORY = {
       ['lira', 'sonrisa', 'Qué tiernos. Rompan formación, a la de tres.', { vuelo: 'abanico' }],
     ],
   },
+  m03: {
+    inicio: [
+      ['dante', 'sonrisa', 'Miren eso. Toda la gente que conozco cabe detrás de mi pulgar.'],
+      [
+        'kael',
+        'duda',
+        'Desde mi colonia la Tierra era solo un punto.',
+        { alt: { nayra: 'Bonita vista. Disfrútala rápido.', ren: 'De lejos todo parece en calma.' } },
+      ],
+      ['lira', 'serio', 'Voy a entrar en el archivo. Si Vorn pregunta, cubro el flanco.'],
+      ['dante', 'firme', 'Entonces yo no he oído nada. Vamos.', { vuelo: 'alas' }],
+    ],
+    1: [
+      ['dante', 'grito', '¿Vieron ese salto? ¡Cuarenta toneladas y floto como una pluma!', { vuelo: 'tonel' }],
+      ['mira', 'sonrisa', 'Son cincuenta y dos, Dante. Comiste antes de salir.'],
+      [
+        'kael',
+        'sonrisa',
+        'Las plumas no dejan cráteres al aterrizar.',
+        { alt: { nayra: 'Flotas como un blanco fácil. Baja de ahí.', ren: 'Caes tarde. Calcula el corte antes de saltar.' } },
+      ],
+    ],
+    3: [
+      ['lira', 'duda', '{p}, encontré el expediente cero. Hay un nombre tachado y una hora de muerte.'],
+      [
+        'kael',
+        'serio',
+        '¿La muerte de quién?',
+        { alt: { nayra: '¿De quién? Habla claro.', ren: 'Un nombre tachado pesa más que uno escrito.' } },
+      ],
+      ['lira', 'serio', 'De un piloto del Proyecto VARIABLE. Anterior a todos nosotros.'],
+      ['dante', 'firme', 'Termina de copiarlo. Nosotros te damos el tiempo.', { vuelo: 'alas' }],
+    ],
+    final: [
+      ['lira', 'serio', 'Lo tengo completo. Se lo voy a preguntar delante de todos.'],
+      ['dante', 'duda', 'Es nuestro comandante, Lira.'],
+      [
+        'kael',
+        'firme',
+        'Por eso mismo tiene que responder.',
+        { alt: { nayra: 'Pues que responda como comandante.', ren: 'La verdad no pide permiso.' } },
+      ],
+      ['lira', 'firme', 'Volvamos juntos. Esta vez nadie corta el canal.', { vuelo: 'abanico' }],
+    ],
+  },
 };
 // reparto: quién dice cada línea según los pilotos que están en el aire
 export function script(mission, moment, pilot, wing) {

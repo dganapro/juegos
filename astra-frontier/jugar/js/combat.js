@@ -42,6 +42,7 @@ export class Clash {
     G.freeze = Math.max(G.freeze, 0.09);
     G.shake(0.7);
     G.stats.breaks++;
+    if (e.d.shield) G.stats.walls++;
     G.player.gauge = Math.min(100, G.player.gauge + GUARD.gauge);
     G.pops.push({ p, txt: 'Guardia rota', t: 0, x: 0 });
     G.emit('guardia', e);

@@ -11,6 +11,29 @@ import { armor, hurt } from '../armor.js';
 import { BONE } from './models.js';
 import { nextId } from './enemy.js';
 
+// ---------- caída de un jefe en tierra: explosiones sueltas y el estallido final ----------
+export function finale(b, dt) {
+  const G = b.game,
+    P = b.pos;
+  b.dying += dt;
+  if (Math.random() < dt * 9) {
+    G.fx.explode(V.copy(P).add(v3(rand(-15, 15), rand(-12, 16), rand(-10, 10))), rand(1.2, 2.6));
+    play('boom', P);
+    G.shake(0.25);
+  }
+  if (b.dying <= 3.6) return;
+  for (let i = 0; i < 6; i++) G.fx.explode(V.copy(P).add(v3(rand(-12, 12), rand(-10, 12), rand(-12, 12))), 4.5);
+  G.fx.blast.debris(P, 60, 3.6, 95, 20);
+  G.fx.blast.wave(P, 230, [3, 1.5, 0.8], 1.5, 0.3);
+  G.fx.ring(P, 260, [3, 1.5, 0.8], 1.4);
+  G.fx.flash(P, 120, calm() ? [0.5, 0.4, 0.3] : [1.5, 1.2, 0.9], 0.22);
+  play('bigboom');
+  G.shake(2);
+  b.alive = false;
+  G.killed(b, 'boss');
+  b.remove();
+}
+
 // ---------- OBSIDIAN-01 ----------
 export class Boss {
   constructor(game, pos) {
@@ -378,27 +401,10 @@ export class Boss {
     this.mat.emissiveIntensity = this.flash * 0.55;
     this.pose(1, dt);
     if (this.dying) {
-      this.dying += dt;
       this.vel.multiplyScalar(0.95);
       P.y -= dt * 5;
       this.body.rotation.z += dt * 0.12;
-      if (Math.random() < dt * 9) {
-        G.fx.explode(V.copy(P).add(v3(rand(-15, 15), rand(-12, 16), rand(-10, 10))), rand(1.2, 2.6));
-        play('boom', P);
-        G.shake(0.25);
-      }
-      if (this.dying > 3.6) {
-        for (let i = 0; i < 6; i++) G.fx.explode(V.copy(P).add(v3(rand(-12, 12), rand(-10, 12), rand(-12, 12))), 4.5);
-        G.fx.blast.debris(P, 60, 3.6, 95, 20);
-        G.fx.blast.wave(P, 230, [3, 1.5, 0.8], 1.5, 0.3);
-        G.fx.ring(P, 260, [3, 1.5, 0.8], 1.4);
-        G.fx.flash(P, 120, calm() ? [0.5, 0.4, 0.3] : [1.5, 1.2, 0.9], 0.22);
-        play('bigboom');
-        G.shake(2);
-        this.alive = false;
-        G.killed(this, 'boss');
-        this.remove();
-      }
+      finale(this, dt);
       return;
     }
     if (this.intro) {

@@ -2,14 +2,16 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { SkyWorld } from './skyworld.js';
+import { MoonWorld } from './moonworld.js';
 import { Particles, Shots, Casings, Builder } from './gfx.js';
 import { Player } from './player/player.js';
 import { Enemy } from './enemies/enemy.js';
 import { Boss } from './enemies/boss.js';
 import { CapitalShip, ALT } from './enemies/ship.js';
-import { obsidianEntrance, shipEntrance, fallScene } from './enemies/entrances.js';
+import { Marea } from './enemies/marea.js';
+import { obsidianEntrance, shipEntrance, mareaEntrance, fallScene } from './enemies/entrances.js';
 import { Formation, placeFormation } from './enemies/formation.js';
-import { ADAPT, CAREER, DAILY, DIFFICULTY, MULTI, OBJECTIVE, ORDERS, PERFECT, SCORING, SURVIVAL, SYNC, ENEMIES, WEAPONS } from './data.js';
+import { ADAPT, CAREER, DAILY, DIFFICULTY, MULTI, OBJECTIVE, ORDERS, PERFECT, SCORING, SHIELD, SURVIVAL, SYNC, ENEMIES, WEAPONS } from './data.js';
 import { RANKS, award, bank, better, gainXp, opensAt, today, difficultyIndex, enter, missionAt, rate, survivalHp, survivalPressure, survivalWave } from './progress.js';
 import { save, persist, rand, clamp, lerp, damp, smooth } from './core.js';
 import { Ally, squadFor } from './allies.js';
@@ -27,8 +29,12 @@ const V = new THREE.Vector3(),
   D = new THREE.Vector3(),
   v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
+const WORLDS = { colonia: World, cielo: SkyWorld, luna: MoonWorld };
+
 // no cuentan para la precisión: no gastan munición
 const FREE = new Set(['aliado', 'filo', 'nova', 'tecnica', 'maniobra', 'gemelo', 'extra']);
+// golpes de cerca: el escudo mira de dónde pega el jugador, no dónde cae el golpe
+const NEAR = new Set(['melee', 'blast', 'tecnica', 'dash', 'corona']);
 // con qué se hizo cada baja, para los encargos
 const KILL = { melee: 'kMelee', blast: 'kMelee', filo: 'kMelee', dash: 'kMelee', misil: 'kMissile', extra: 'kMissile', tecnica: 'kTech' };
 
@@ -81,13 +87,13 @@ export class Game {
     this.combo = 0;
     this.comboT = 0;
     this.mult = 1;
-    this.stats = { kills: 0, taken: 0, transforms: 0, tkills: 0, best: 1, perfect: 0, bonus: 0, limbs: 0, lances: 0, spare: 0, maxHits: 0, breaks: 0, waves: 0, bosses: 0, big: 0, kMelee: 0, kMissile: 0, kTech: 0, multi: 0, dodges: 0, drops: 0 };
+    this.stats = { kills: 0, taken: 0, transforms: 0, tkills: 0, best: 1, perfect: 0, bonus: 0, limbs: 0, lances: 0, walls: 0, gnaws: 0, spare: 0, maxHits: 0, breaks: 0, waves: 0, bosses: 0, big: 0, kMelee: 0, kMissile: 0, kTech: 0, multi: 0, dodges: 0, drops: 0 };
     this.earned = { xp: 0, levels: [], mastery: [], jobs: [] };
     this.multi = { n: 0, t: 0 };
     this.perfT = 0;
     this.clash = new Clash(this);
     this.scene = new THREE.Scene();
-    this.world = new (this.mission.world === 'cielo' ? SkyWorld : World)(this.scene, this);
+    this.world = new WORLDS[this.mission.world](this.scene, this);
     this.fx = new Particles(this.scene);
     this.lamps = this.fx.lamps = new Lamps(this.scene);
     this.shots = new Shots(this.scene);
@@ -208,13 +214,20 @@ export class Game {
   spheresOf(e) {
     return e.boss ? e.spheres() : [{ p: e.pos, r: e.radius }];
   }
-  damage(e, d, at, src, part) {
+  // from: de dónde viene el golpe, para los escudos; si falta, del jugador
+  damage(e, d, at, src, part, from) {
     if (src === 'aliado') {
+      if (e.blocks?.(from || at) && !(e.broken > 0)) d *= SHIELD.leak;
       // sin orden de ataque o defensa, el escuadrón te deja la baja
       if (this.order !== 'cubrir' || e.hp > d + 1) e.hit(d, at, src, part);
       return d;
     }
+    const wall = e.blocks?.(from || this.player.pos);
     d = this.clash.strike(e, this.kit.boost(e, d), src);
+    if (wall && !(e.broken > 0)) {
+      d *= SHIELD.leak;
+      e.clang(at);
+    }
     const n = e.hit(d, at, src, part);
     if (!n) return 0;
     this.kit.hit(e, at, src);
@@ -244,7 +257,7 @@ export class Game {
         }
       }
       if (bd < r) {
-        this.damage(e, d * (full ? 1 : clamp(1.25 - Math.max(0, bd) / r, 0.35, 1)), b.p, src, b);
+        this.damage(e, d * (full ? 1 : clamp(1.25 - Math.max(0, bd) / r, 0.35, 1)), b.p, src, b, NEAR.has(src) ? null : p);
         this.fx.spark(b.p, 8, [1.4, 2.4, 2.8], 40, 1);
         n++;
       }
@@ -512,6 +525,7 @@ export class Game {
     if (!w.boss) this.ui.wave(i + 1, this.survival ? this.mission.limit || 0 : this.mission.waves.length, w.name);
     if (w.boss) {
       if (w.boss === 'nave') this.shipIntro();
+      else if (w.boss === 'marea') this.mareaIntro();
       else this.bossIntro();
       return;
     }
@@ -564,7 +578,7 @@ export class Game {
       const R = this.world.reactors;
       if (R.reduce((a, r) => a + r.hp / r.max, 0) < 1.6) this.adapt(ADAPT.objective);
       if (this.world.repair())
-        this.later(1.8, () => this.ui.toast(`${this.mission.objective.one}s reparados: +${OBJECTIVE.repair * 100} %`, 1));
+        this.later(1.8, () => this.ui.toast(`${this.mission.objective.many || `${this.mission.objective.one}s`} reparados: +${OBJECTIVE.repair * 100} %`, 1));
       this.kit.mend();
       this.report();
       this.next = 4.5;
@@ -634,6 +648,8 @@ export class Game {
       best: S.best,
       limbs: S.limbs,
       lances: S.lances,
+      walls: S.walls,
+      gnaws: S.gnaws,
       waves: this.cleared,
       difficulty: difficultyIndex(save.difficulty),
       rank: RANKS.indexOf(rank),
@@ -757,6 +773,29 @@ export class Game {
       },
       end: done,
     };
+  }
+  // el excavador brota del regolito delante del jugador
+  mareaIntro() {
+    const P = this.player;
+    P.invuln = 10;
+    music(3);
+    for (const e of this.enemies) if (e.alive) e.die();
+    const a = Math.atan2(-P.pos.x, -P.pos.z),
+      b = v3(P.pos.x + Math.sin(a) * 120, 0, P.pos.z + Math.cos(a) * 120);
+    this.boss = new Marea(this, b);
+    // despeja la escena: nada tapa el plano ni la salida
+    for (const x of this.world.boxes)
+      if (x.alive && !x.solid && !x.reactor && Math.hypot(x.x - this.boss.pos.x, x.z - this.boss.pos.z) < 85) {
+        x.alive = false;
+        x.sink = x.h + 26;
+        this.world.place(x);
+      }
+    this.boss.intro = true;
+    this.boss.yaw = Math.atan2(this.boss.pos.x - P.pos.x, this.boss.pos.z - P.pos.z);
+    this.enemies.push(this.boss);
+    play('alarm');
+    this.cine = mareaEntrance(this, this.boss);
+    this.cine.skip = 1.5;
   }
   // el acorazado emerge del mar de nubes
   shipIntro() {
@@ -1165,6 +1204,12 @@ export class Game {
               hit = { e, s };
             }
           }
+          // placa del Escudero: para el disparo aunque fuera hacia otro
+          const u = e.wall?.(b.prev, D, bt) ?? -1;
+          if (u >= 0) {
+            bt = u;
+            hit = { e, s: { p: e.pos, r: e.radius } };
+          }
         }
       const w = b.age > 0.02 && this.world.ray(b.prev, D, bt);
       if (w) {
@@ -1195,7 +1240,7 @@ export class Game {
       if (hit.pl) P.hurt(b.damage, b.prev.clone());
       else if (hit.e) {
         if (!FREE.has(b.src)) P.shotsHit++;
-        this.damage(hit.e, b.damage, at, b.src, hit.s);
+        this.damage(hit.e, b.damage, at, b.src, hit.s, b.prev);
         this.fx.spark(at, 3, [1.6, 2.4, 2.6], 24, 0.7);
         this.fx.flash(at, 5, [1.6, 2.2, 2.4], 0.07);
         this.lamps.pulse(at, b.color, 90, 0.07, 32);

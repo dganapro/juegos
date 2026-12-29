@@ -113,10 +113,12 @@ export const Hud = {
     }
     else if (n === 'bossPhase') {
       this.toast(a, 2);
-      if (g.boss.ship) return;
+      if (g.boss.ship || g.boss.quiet) return;
       if (b === 2) g.say([['mira', '¡El núcleo está expuesto! Dispara al centro.']]);
       if (b === 3) g.say([['nemesis', 'La semilla recuerda. Tú también recordarás.']]);
     } else if (n === 'bossDying') this.toast(`${g.boss.d.name} destruido`, 1);
+    else if (n === 'bossAct' && a === 'salida') this.toast('Sale bajo tus pies: aléjate de la marca', 2);
+    else if (n === 'bossAct' && a === 'muerde') this.toast(`Va a por el generador ${b}: golpea el vientre para que lo suelte`, 2);
     else if (n === 'bossAct' && (a === 'golpe' || a === 'embestida' || a === 'laser'))
       this.toast(
         { golpe: 'Onda de choque: salta', embestida: 'Embestida: esquiva', laser: 'Haz de energía: muévete' }[a],

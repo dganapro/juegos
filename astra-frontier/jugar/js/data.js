@@ -172,6 +172,7 @@ export const WEAPONS = {
     color: 0xff9a4d,
     size: 2.6,
     sound: 'canon',
+    drift: 4, // empuje extra en el aire según la gravedad que falte
   },
   aguja: {
     name: 'Rifle Aguja',
@@ -324,6 +325,21 @@ export const ENEMIES = {
     mortar: { damage: 110, radius: 17, count: 3, cd: 6.5 },
     target: 'reactor',
   },
+  escudero: {
+    name: 'Escudero',
+    hp: 300,
+    radius: 5,
+    speed: 13,
+    turn: 0.75, // gira despacio: se le puede rodear
+    score: 600,
+    fly: false,
+    near: 45,
+    far: 115,
+    guard: 240,
+    shield: true,
+    shot: { damage: 30, speed: 115, burst: 3, gap: 0.2, cd: 3.6 },
+    target: 'reactor',
+  },
   destroyer: {
     name: 'Destroyer',
     hp: 560,
@@ -371,6 +387,10 @@ export const ENEMIES = {
     aura: 1.35,
   },
 };
+
+// placa del Escudero. ahead: a qué distancia va del cuerpo; half y top: medidas; arc: coseno del ángulo que cubre;
+// over: pendiente desde la que un golpe ya le entra por arriba; leak: daño que pasa
+export const SHIELD = { ahead: 5.4, half: 8.2, top: 9.5, arc: 0.35, over: 0.75, leak: 0.12 };
 
 export const BOSS = {
   name: 'OBSIDIAN-01',
@@ -433,6 +453,30 @@ export const SHIP = {
   // la Lanza apunta a un transporte; se interrumpe golpeando la proa mientras carga
   lance: { every: 32, charge: 7, break: 420, damage: 0.3, stun: 4 },
   phases: ['Fase 1: baterías', 'Fase 2: generadores', 'Fase 3: núcleo expuesto'],
+};
+
+// el excavador: bajo tierra no se le puede dañar; fuera, solo el vientre es blando
+export const MAREA = {
+  name: 'MAREA-03',
+  subtitle: 'Excavador de asedio',
+  hp: 9500,
+  score: 12000,
+  guard: 1500,
+  shell: 0.2, // daño que pasa por el caparazón
+  dig: 78, // velocidad bajo tierra
+  warn: 1.25, // segundos entre la marca en el suelo y la salida
+  burst: { radius: 25, damage: 190, high: 32 }, // high: por encima de esta altura no alcanza
+  // si vuelas alto o lejos, va a por un generador
+  bait: { high: 62, far: 230 },
+  gnaw: { time: 8, dps: 75, every: 0.5, break: 600, stun: 4 }, // daño al generador y golpe que lo suelta
+  rocks: { damage: 95, radius: 17, count: 3 },
+  wave: { speed: 88, reach: 135, damage: 140, high: 9 },
+  leap: { time: 2.7, height: 66, damage: 165 },
+  phases: [
+    { from: 1, name: 'Fase 1: bajo tus pies', core: 1, open: 7, attacks: ['rocas', 'marejada'], bait: 3 },
+    { from: 0.66, name: 'Fase 2: marejada', core: 1.05, open: 6.5, attacks: ['marejada', 'rocas', 'doble'], bait: 3, drones: 3 },
+    { from: 0.33, name: 'Fase 3: rompiente', core: 1.25, open: 5.5, attacks: ['doble', 'rocas'], bait: 4, leaps: 2, drones: 3 },
+  ],
 };
 
 export const DIFFICULTY = {
@@ -774,7 +818,121 @@ export const MISSIONS = [
       ['kael', 'Entonces no nos invaden. Vienen a cosechar.'],
     ],
   },
-  { id: 'm03', code: '03', name: 'Moonfall', place: 'Base lunar' },
+  {
+    id: 'm03',
+    code: '03',
+    name: 'Moonfall',
+    place: 'Base lunar Selene-4',
+    ready: true,
+    world: 'luna',
+    objective: {
+      one: 'Generador',
+      many: 'Generadores',
+      gone: 'destruido',
+      row: 'Generadores en pie',
+      lost: 'Los tres generadores han caído. El escudo de Selene-4 se apaga con la gente dentro.',
+    },
+    win: 'La última lanzadera despega',
+    par: { score: 150000, time: 720 },
+    brief: [
+      ['vorn', 'Selene-4 está evacuando. Quedan seis mil personas y las lanzaderas salen de una en una.'],
+      ['vorn', 'Tres generadores sostienen el escudo del puerto. Mientras quede uno, las lanzaderas despegan.'],
+      ['mira', 'Aquí pesas menos de la mitad, Kael. En Titán saltarás muy alto y tardarás en caer. Y cuidado: en el aire, el cañón pesado te empuja.'],
+      ['dante', 'Por fin una misión con suelo. Titán y espada, como debe ser.'],
+      ['lira', 'El archivo del Proyecto VARIABLE está en esta base. Si hay algo que Vorn no nos contó, está aquí.'],
+    ],
+    waves: [
+      {
+        name: 'Desembarco',
+        spawn: [
+          ['scout', 6],
+          ['walker', 3, 4],
+          ['caza', 2, 12],
+          ['scout', 5, 18],
+          ['walker', 3, 24],
+        ],
+        talk: [
+          ['mira', 'Prueba a saltar en Titán. Con dos saltos pasas por encima de cualquier cresta.'],
+          ['lira', 'Bajan por el borde del cráter. Vienen directos a los generadores.'],
+        ],
+      },
+      {
+        name: 'Por los cráteres',
+        spawn: [
+          ['walker', 4],
+          ['caza', 3, 6],
+          ['walker', 3, 16],
+          ['scout', 5, 24],
+          ['caza', 3, 30],
+          ['walker', 3, 34],
+        ],
+        talk: [['dante', 'Walkers entre las rocas. Déjate caer encima: con esta gravedad no te ven venir.']],
+      },
+      {
+        name: 'Escuderos en línea',
+        spawn: [
+          ['escudero', 3],
+          ['walker', 3, 2],
+          ['caza', 4, 8],
+          ['scout', 5, 16],
+          ['escudero', 2, 22],
+          ['walker', 2, 24],
+          ['destroyer', 1, 30],
+          ['caza', 4, 36],
+        ],
+        talk: [
+          ['lira', 'Unidades nuevas con escudo al frente. Tapan a los que vienen detrás.'],
+          ['mira', 'Giran despacio. Salta por encima o rodéalos: la espalda no tiene blindaje. Y la espada les abre la guardia.'],
+        ],
+      },
+      {
+        name: 'Tras la cresta',
+        spawn: [
+          ['siege', 2],
+          ['escudero', 2, 6],
+          ['caza', 5, 10],
+          ['destroyer', 1, 18],
+          ['walker', 3, 28],
+          ['caza', 3, 32],
+          ['destroyer', 1, 36],
+        ],
+        talk: [['vorn', 'Artillería detrás de las rocas. Si no la callas, los generadores no llegan a la última lanzadera.']],
+      },
+      {
+        name: 'Asalto a la puerta',
+        spawn: [
+          ['escudero', 3],
+          ['commander', 1, 6],
+          ['walker', 3, 10],
+          ['caza', 5, 14],
+          ['destroyer', 1, 20],
+          ['escudero', 2, 30],
+          ['commander', 1, 38],
+          ['destroyer', 1, 40],
+          ['caza', 3, 44],
+        ],
+        talk: [
+          ['dante', 'Un comandante detrás de los escudos. Qué valiente.'],
+          ['lira', 'Estoy dentro del archivo. Denme dos minutos.'],
+        ],
+      },
+      {
+        name: 'MAREA-03',
+        boss: 'marea',
+        talk: [
+          ['mira', 'Se mueve bajo tierra. Cuando el suelo se marque, ¡sal de ahí! El vientre es lo único blando.'],
+          ['dante', 'Si te vas volando, irá a por los generadores. Hay que esperarlo en el suelo.'],
+        ],
+      },
+    ],
+    outro: [
+      ['vorn', 'Última lanzadera fuera. Seis mil personas a salvo. Buen trabajo, escuadrón.'],
+      ['lira', 'Comandante, he leído el primer expediente. Hubo otro piloto antes que Kael.'],
+      ['lira', 'Unieron su mente a un núcleo. Duró once minutos. El informe de su muerte lo firmó usted.'],
+      ['vorn', 'Se llamaba Aren Solis. No ha pasado un día sin que lo recuerde.'],
+      ['kael', 'Me subió a esta máquina sabiendo lo que le hizo a él.'],
+    ],
+  },
   { id: 'm04', code: '04', name: 'Orbital Crisis', place: 'Espacio orbital' },
   { id: 'm05', code: '05', name: 'Lost Colony', place: 'Colonia abandonada' },
   { id: 'm06', code: '06', name: 'Ancient Signal', place: 'Ruinas extraterrestres' },
@@ -991,6 +1149,12 @@ export const CHALLENGES = [
   { id: 'm02-combo', mission: 'm02', text: 'Alcanza el multiplicador ×6', stat: 'best', min: 6 },
   { id: 'm02-as', mission: 'm02', text: 'Gana en dificultad As', stat: 'difficulty', min: 2 },
   { id: 'm02-rango', mission: 'm02', text: 'Consigue el rango S', stat: 'rank', min: 4 },
+  { id: 'm03-generadores', mission: 'm03', text: 'Gana con los tres generadores en pie', stat: 'safe', min: 3 },
+  { id: 'm03-intacta', mission: 'm03', text: 'Gana sin perder ninguna unidad', stat: 'downs', max: 0 },
+  { id: 'm03-escudos', mission: 'm03', text: 'Rompe la guardia de 5 Escuderos', stat: 'walls', min: 5 },
+  { id: 'm03-marea', mission: 'm03', text: 'Haz que MAREA-03 suelte un generador dos veces', stat: 'gnaws', min: 2 },
+  { id: 'm03-as', mission: 'm03', text: 'Gana en dificultad As', stat: 'difficulty', min: 2 },
+  { id: 'm03-rango', mission: 'm03', text: 'Consigue el rango S', stat: 'rank', min: 4 },
   { id: 's01-5', mission: 's01', text: 'Supera la oleada 5', stat: 'waves', min: 5 },
   { id: 's01-10', mission: 's01', text: 'Supera la oleada 10', stat: 'waves', min: 10 },
   { id: 's01-15', mission: 's01', text: 'Supera la oleada 15', stat: 'waves', min: 15 },

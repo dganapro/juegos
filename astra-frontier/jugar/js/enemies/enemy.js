@@ -1,6 +1,6 @@
 // ENEMIGOS: IA por estados y ataque por fichas.
 import * as THREE from 'three';
-import { ENEMIES } from '../data.js';
+import { ENEMIES, SHIELD } from '../data.js';
 import { clamp, damp, lerp, rand, pick, angDiff } from '../core.js';
 import { V, W, D, v3 } from '../scratch.js';
 import { play } from '../audio.js';
@@ -57,12 +57,50 @@ export class Enemy {
         this.legs.push(h);
       }
     }
+    if (d.shield) {
+      this.plate = new THREE.Group();
+      assemble(geo(type + 'E', MODEL[type].plate), this.mat, this.plate);
+      this.plate.position.z = -SHIELD.ahead;
+      this.g.add(this.plate);
+    }
     this.alt = d.fly ? rand(...d.alt) : 6.5;
     this.slot = rand(6.28);
     game.scene.add(this.g);
   }
   center(o) {
     return o.copy(this.pos);
+  }
+  // ---------- escudo frontal ----------
+  // ¿el golpe viene de donde cubre la placa? Desde arriba o por detrás, no
+  blocks(from) {
+    if (!this.d.shield || this.broken > 0) return false;
+    const x = from.x - this.pos.x,
+      z = from.z - this.pos.z,
+      f = Math.hypot(x, z);
+    if (from.y - this.pos.y > f * SHIELD.over + 6) return false;
+    if (f < 5.5) return false; // encima o pegado al cuerpo: ya se pasó la placa
+    return (-Math.sin(this.yaw) * x - Math.cos(this.yaw) * z) / f > SHIELD.arc;
+  }
+  // distancia a la que un disparo choca con la placa, o -1. Cubre también a quien va detrás
+  wall(o, d, max) {
+    if (!this.d.shield || this.broken > 0) return -1;
+    const nx = -Math.sin(this.yaw),
+      nz = -Math.cos(this.yaw),
+      k = d.x * nx + d.z * nz;
+    if (k > -0.05) return -1; // sale o va de lado
+    const u = ((this.pos.x + nx * SHIELD.ahead - o.x) * nx + (this.pos.z + nz * SHIELD.ahead - o.z) * nz) / k;
+    if (u < 0 || u > max) return -1;
+    const x = o.x + d.x * u - this.pos.x,
+      y = o.y + d.y * u - this.pos.y,
+      z = o.z + d.z * u - this.pos.z;
+    return Math.abs(x * nz - z * nx) < SHIELD.half && y > -7 && y < SHIELD.top ? u : -1;
+  }
+  clang(at) {
+    this.game.fx.spark(at, 4, [1, 2.2, 3], 30, 0.8);
+    if (this.t - (this.clangT ?? -9) < 0.25 && this.t >= this.clangT) return;
+    this.clangT = this.t;
+    this.game.fx.ring(at, 12, [0.8, 1.8, 2.4], 0.25);
+    play('shield', this.pos);
   }
   // un golpe lo lanza hacia arriba, o contra el suelo si es negativo
   toss(v) {
@@ -104,6 +142,13 @@ export class Enemy {
     if (this.stun > 0) {
       this.stun -= dt;
       if (Math.random() < 0.3) G.fx.spark(P, 1, [1, 2, 2.6], 14, 0.6);
+    }
+    if (this.plate) {
+      // guardia rota: la placa cae a un lado y deja el cuerpo al aire
+      const o = this.broken > 0 ? 1 : 0;
+      this.plate.rotation.y = damp(this.plate.rotation.y, o * 1.3, 12, dt);
+      this.plate.position.x = damp(this.plate.position.x, o * 6, 12, dt);
+      this.plate.position.y = damp(this.plate.position.y, o * -3, 12, dt);
     }
     const T = this.target(),
       aura = G.aura,
@@ -157,7 +202,8 @@ export class Enemy {
       if (this.state === 'EVADE') want.copy(side).multiplyScalar(3.4);
       if (want.lengthSq() > 1 && this.state !== 'EVADE') want.normalize();
       want.multiplyScalar(sp);
-      this.yaw += clamp(angDiff(this.yaw, goal), -2.6 * dt, 2.6 * dt);
+      const turn = d.turn || 2.6;
+      this.yaw += clamp(angDiff(this.yaw, goal), -turn * dt, turn * dt);
       if (d.fly) {
         const ty = clamp(
           (d.target === 'player' ? T.y : 0) * 0.6 + this.alt + Math.sin(this.t * 1.1 + this.id) * 4,
@@ -191,7 +237,7 @@ export class Enemy {
           P.addScaledVector(V.set(-Math.cos(this.yaw), 0, Math.sin(this.yaw)).multiplyScalar(this.side), sp * dt));
     }
     if (this.lift > 0) {
-      this.lv -= 62 * dt;
+      this.lv -= 62 * G.world.gravity * dt;
       this.lift = Math.max(0, this.lift + this.lv * dt);
       if (!this.lift && this.lv < -40) this.drop = 0.01;
     }
