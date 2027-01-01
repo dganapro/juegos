@@ -1,10 +1,10 @@
 // ESCENARIO: colonia minera Kessandra. Edificios instanciados, colisiones AABB, reactores y estructuras destructibles.
 import * as THREE from 'three';
-import { AIR, Builder, FOG, toon, glowMat, inkMat, assemble } from './gfx.js';
+import { AIR, Builder, FOG, glowMat, assemble } from './gfx.js';
 import { rand, clamp, pick, save } from './core.js';
 import { play } from './audio.js';
 import { OBJECTIVE } from './data.js';
-import { LOOK, ground, mountains, skylight, solid } from './look.js';
+import { CLOCK, DUST, ground, mountains, plasma, skylight, solid } from './look.js';
 const M = new THREE.Matrix4(),
   Q = new THREE.Quaternion(),
   P = new THREE.Vector3(),
@@ -13,7 +13,7 @@ const M = new THREE.Matrix4(),
 export const ARENA = 520,
   CEIL = 230;
 
-const HAZE = 0xd9a883; // polvo en suspensión al atardecer
+const HAZE = 0xdab498; // polvo en suspensión al atardecer
 const SUN = new THREE.Vector3(0.58, 0.46, -0.67).normalize();
 
 export function sky(scene) {
@@ -34,28 +34,27 @@ export function sky(scene) {
     void main(){ vec3 d=normalize(v); float y=max(d.y,0.), s=max(0.,dot(d,sun));
       vec3 c=mix(haze,vec3(.36,.52,.66),smoothstep(0.,.3,y)); c=mix(c,vec3(.07,.2,.42),smoothstep(.2,.95,y));
       vec3 pc=normalize(vec3(-.45,.34,-.86)); float a=dot(d,pc); vec3 r=normalize(cross(pc,vec3(.25,1.,0.))),u=cross(r,pc); vec2 q=vec2(dot(d,r),dot(d,u))/.27; float R=length(q);
-      vec2 e=vec2(q.x,q.y*4.6+q.x*.25); float er=length(e), ring=smoothstep(1.33,1.37,er)*(1.-smoothstep(2.21,2.25,er))*(.5+.5*smoothstep(.35,.5,fract(er*4.5)))*step(0.,a);
+      vec2 e=vec2(q.x,q.y*4.6+q.x*.25); float er=length(e), ring=smoothstep(1.33,1.37,er)*(1.-smoothstep(2.21,2.25,er))*(.12+.88*n(vec2(er*13.,3.)))*(.6+.4*n(vec2(er*47.,8.)))*step(0.,a);
       float veil=mix(.34,.72,smoothstep(.02,.45,y));
-      if(R<1.02&&a>0.){ float b=q.y*5.+n(q*3.)*1.2, l=clamp(dot(vec3(q,sqrt(max(0.,1.-R*R))),normalize(vec3(.75,.45,.5))),0.,1.); vec3 pl=mix(vec3(.86,.5,.32),vec3(.96,.74,.5),smoothstep(.3,.7,fract(b*.5))); pl=mix(pl,vec3(.66,.3,.24),smoothstep(.76,.84,fract(b*.31)));
+      if(R<1.02&&a>0.){ float b=q.y*5.+q.x*.5+n(vec2(q.x*2.,q.y*7.))*.5, l=clamp(dot(vec3(q,sqrt(max(0.,1.-R*R))),normalize(vec3(.75,.45,.5))),0.,1.); float w=n(vec2(b*1.9,2.))*.6+n(vec2(b*4.7+q.x*.35,9.))*.28+n(vec2(b*11.+n(q*6.)*.8,q.x*.8))*.12; vec3 pl=mix(vec3(.74,.43,.3),vec3(.95,.78,.58),smoothstep(.25,.75,w)); pl=mix(pl,vec3(.6,.32,.26),smoothstep(.62,.8,n(vec2(b*1.3+20.,1.)))*.7);
         c=mix(c,pl*(.3+.85*smoothstep(.0,.75,l)),veil*(1.-smoothstep(.985,1.015,R))); }
       if(R>1.||q.y<0.) c=mix(c,vec3(.98,.82,.64),ring*.5*veil/.72);
-      c+=vec3(1.,.62,.3)*pow(s,7.)*.34+vec3(1.,.8,.55)*pow(s,60.)*.5; c=mix(c,vec3(3.4,2.9,2.1),smoothstep(.9992,.9996,s));
+      c+=vec3(1.,.62,.3)*pow(s,7.)*.34+vec3(1.,.8,.55)*pow(s,60.)*.5; c=mix(c,vec3(7.,6.7,6.2),smoothstep(.9992,.9996,s));
       if(d.y>.015){ vec2 p=d.xz/(d.y+.16)*1.15+vec2(t*.006,t*.003); float k=fb(p), m=smoothstep(.5,.72,k)*smoothstep(.015,.16,y);
         float lit=clamp((k-fb(p+normalize(sun.xz)*.16))*3.2+.55,0.,1.); vec3 cl=mix(vec3(.46,.44,.52),vec3(1.12,.98,.84),lit); cl+=vec3(.9,.5,.22)*pow(s,10.)*(1.-m)*.9;
         c=mix(c,mix(haze,cl,smoothstep(.02,.24,y)),m*.88); }
       gl_FragColor=vec4(c,1.); }`,
     }),
   );
-  m.renderOrder = -10;
+  m.renderOrder = 10; // al final de lo opaco: solo se calcula el cielo que queda a la vista
   m.frustumCulled = false;
   scene.add(m);
   return m;
 }
 export function lights(scene, shadow) {
-  // con aspecto realista, el cielo ya ilumina por su cuenta
-  const real = LOOK.real;
-  scene.add(new THREE.HemisphereLight(0xa9c6ea, 0x8a5f48, real ? 0.12 : 1.15));
-  const sun = new THREE.DirectionalLight(real ? 0xffc48a : 0xffd3a0, real ? 5.2 : 3.1);
+  // el cielo ya ilumina por su cuenta (skylight): estas solo rellenan
+  scene.add(new THREE.HemisphereLight(0xa9c6ea, 0x8a5f48, 0.2));
+  const sun = new THREE.DirectionalLight(0xffcb96, 5.2);
   sun.position.copy(SUN).multiplyScalar(230);
   if (shadow) {
     sun.castShadow = true;
@@ -66,9 +65,10 @@ export function lights(scene, shadow) {
     c.near = 10;
     c.far = 480;
     sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = real ? 0.3 : 0.6;
+    sun.shadow.normalBias = 0.3;
+    sun.shadow.radius = 1.6;
   }
-  const rim = new THREE.DirectionalLight(0x86b8f0, real ? 0.25 : 0.75);
+  const rim = new THREE.DirectionalLight(0x86b8f0, 0.3);
   rim.position.set(-80, 50, 120);
   scene.add(sun, sun.target, rim);
   return sun;
@@ -91,11 +91,11 @@ function groundTexture(glow) {
     g.fillStyle = '#ff7a2e';
     for (let i = 0; i < 8; i++) g.fillRect(200 + i * 100, 200, 18, 6);
   } else {
-    R('#4c6175', 0, 0, 1024, 1024);
+    R('#5c5b59', 0, 0, 1024, 1024);
     for (let y = 128; y < 1024; y += 128)
       for (let x = 128; x < 1024; x += 128) {
         const v = (78 + Math.random() * 22) | 0;
-        R(`rgb(${v},${v + 20},${v + 38})`, x + 3, y + 3, 122, 122);
+        R(`rgb(${v + 30},${v + 28},${v + 24})`, x + 2, y + 2, 124, 124);
         if (Math.random() < 0.3) {
           g.fillStyle = 'rgba(14,24,40,.35)';
           for (let k = 0; k < 5; k++) g.fillRect(x + 20, y + 24 + k * 17, 84, 7);
@@ -105,8 +105,8 @@ function groundTexture(glow) {
           g.strokeRect(x + 26, y + 26, 76, 76);
         }
       }
-    R('#33465a', 0, 0, 1024, 100);
-    R('#33465a', 0, 0, 100, 1024);
+    R('#47474a', 0, 0, 1024, 100);
+    R('#47474a', 0, 0, 100, 1024);
     g.fillStyle = '#e9b04a';
     for (let i = 128; i < 1024; i += 96) {
       g.fillRect(i, 48, 48, 4);
@@ -126,13 +126,12 @@ function groundTexture(glow) {
   return t;
 }
 
-// piezas de azotea, cornisas y bajantes que solo lleva el aspecto realista. rows: [x, y, z, ancho, alto, fondo]
+// piezas de azotea, cornisas y bajantes. rows: [x, y, z, ancho, alto, fondo]
 const gear = (b, rows, color = 0x5b646c) => {
-  if (LOOK.real) for (const [x, y, z, w, h, d] of rows) b.loft([[y, w, d], [y + h, w, d]], color, { axis: 'y', c: 0.06, p: [x, 0, -z] });
+  for (const [x, y, z, w, h, d] of rows) b.loft([[y, w, d], [y + h, w, d]], color, { axis: 'y', c: 0.06, p: [x, 0, -z] });
 };
 // tirantes cruzados de una torre de celosía
 const brace = (b, r, y0, y1, step, color) => {
-  if (!LOOK.real) return;
   const l = Math.hypot(r * 2, step),
     a = Math.atan2(step, r * 2);
   for (let y = y0, k = 1; y + step <= y1; y += step, k = -k)
@@ -142,32 +141,9 @@ const brace = (b, r, y0, y1, step, color) => {
     }
 };
 
-const win = (b, w, d, y0, y1, col = 0x7fe9ff) => {
-  for (let y = y0; y < y1; y += 4.2)
-    for (const s of [1, -1]) {
-      const L = rand(0.35, 0.8);
-      // las ventanas realistas van en el material; el azar se gasta igual para que la colonia sea la misma
-      if (LOOK.real) {
-        for (let i = 0; i < 3; i++) Math.random();
-        continue;
-      }
-      b.loft(
-        [
-          [y, w * L, 0.3],
-          [y + 1.1, w * L, 0.3],
-        ],
-        Math.random() < 0.25 ? 0xffb35c : col,
-        { p: [rand(-0.1, 0.1) * w, 0, s * (d / 2 + 0.02)], axis: 'y', glow: 1.05 },
-      );
-      b.loft(
-        [
-          [y, 0.3, d * L],
-          [y + 1.1, 0.3, d * L],
-        ],
-        Math.random() < 0.25 ? 0xffb35c : col,
-        { p: [s * (w / 2 + 0.02), 0, 0], axis: 'y', glow: 1.05 },
-      );
-    }
+// las ventanas van en el material (solid con win); se gasta el mismo azar que cuando eran piezas, para que la colonia no cambie de sitio
+const win = (y0, y1) => {
+  for (let y = y0; y < y1; y += 4.2) for (let i = 0; i < 8; i++) Math.random();
 };
 const KIND = {
   torre: {
@@ -213,7 +189,7 @@ const KIND = {
         .ball(0.8, 0xff5040, { p: [0, 72, 0], glow: 2 });
       gear(b, [[-3, 58, 2, 3, 3, 4], [3, 58, -3, 4, 2, 3], [0, 14, 0, 20.8, 0.7, 20.8], [0, 29.5, 0, 20.8, 0.7, 20.8]]);
       gear(b, [[10.4, 0, 4, 1.2, 46, 1.2], [-10.4, 0, -5, 1.2, 46, 1.2]], 0x3a4148);
-      win(b, 20, 20, 8, 42);
+      win(8, 42);
     },
   },
   bloque: {
@@ -256,7 +232,7 @@ const KIND = {
         );
       gear(b, [[-11, 22, 6, 5, 3, 4], [-11, 22, -5, 4, 2, 6], [6, 22, -8, 7, 1.6, 3], [0, 21.6, 0, 34.8, 0.9, 24.8]]);
       gear(b, [[-17.3, 0, 6, 1.2, 22, 1.2], [17.3, 0, -6, 1.2, 22, 1.2]], 0x3a4148);
-      win(b, 34, 24, 4, 14, 0xffc46b);
+      win(4, 14);
     },
   },
   silo: {
@@ -326,7 +302,7 @@ const KIND = {
         0xff7a2e,
         { axis: 'y', p: [0, 0, -13] },
       );
-      win(b, 38, 30, 3, 6);
+      win(3, 6);
     },
   },
   grua: {
@@ -353,20 +329,20 @@ const KIND = {
         b.loft(
           [
             [y, 9.5, 9.5],
-            [y + 1, 9.5, 9.5],
+            [y + 0.35, 9.2, 9.2],
           ],
           0x33475f,
           { axis: 'y' },
         );
+      // pluma de celosía: tres largueros y tirantes en zigzag
+      for (const [x, y] of [[-1.5, -1.3], [1.5, -1.3], [0, 1.5]]) b.loft([[-44, 0.5, 0.5], [17.6, 0.6, 0.6]], 0xf0a22e, { p: [x, 58 + y, 0] });
+      for (let i = 0; i < 12; i++) {
+        const z = -42 + i * 4.4,
+          k = i % 2 ? 1 : -1;
+        for (const s of [1, -1]) b.loft([[-2.6, 0.28, 0.28], [2.6, 0.28, 0.28]], 0xc9872a, { p: [s * 0.75, 58.1, z + 2.2], r: [k * 0.57, 0, 0] });
+        b.loft([[-2.7, 0.28, 0.28], [2.7, 0.28, 0.28]], 0xc9872a, { p: [0, 56.7, z + 2.2], r: [0, k * 0.6, 0] });
+      }
       b.loft(
-        [
-          [-44, 2.4, 2.6],
-          [17.6, 3.4, 4],
-        ],
-        0xf0a22e,
-        { p: [0, 58, 0] },
-      )
-        .loft(
           [
             [10, 7, 7],
             [18, 7, 7],
@@ -416,7 +392,7 @@ const KIND = {
 };
 
 export class World {
-  static real = true; // aspecto realista; los escenarios que aún no lo tienen lo apagan
+  static real = true; // aspecto realista: materiales con reflejos y sin contorno de tinta
   constructor(scene, game) {
     this.scene = scene;
     this.game = game;
@@ -441,8 +417,8 @@ export class World {
     this.sky = sky(scene);
     scene.fog = new THREE.Fog(FOG, 110, 1250);
     this.sun = lights(scene, game.view.q.sh);
-    scene.environment = skylight('kessandra', game.view.r, this.sky, 0x8a5230);
-    scene.environmentIntensity = 0.75;
+    scene.environment = skylight('kessandra', game.view.r, this.sky, 0x9a7050);
+    scene.environmentIntensity = 1.1;
     const gm = ground({ map: groundTexture(false), emissiveMap: groundTexture(true) }, [
         [0.33, 0.17, 0.095],
         [0.55, 0.32, 0.185],
@@ -452,6 +428,7 @@ export class World {
     gr.receiveShadow = true;
     scene.add(gr);
     scene.add(mountains({ low: [0.19, 0.085, 0.05], high: [0.42, 0.22, 0.13], top: [0.5, 0.28, 0.16] }));
+    DUST.setRGB(0.34, 0.2, 0.13);
     this.city();
     this.makeReactors();
     this.rubble();
@@ -465,7 +442,7 @@ export class World {
     const n = { baja: 100, media: 260, alta: 520 }[save.settings.quality] ?? 320;
     const g = new THREE.DodecahedronGeometry(1, 0);
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
-    const m = new THREE.InstancedMesh(g, toon(), n),
+    const m = new THREE.InstancedMesh(g, solid({ seam: 0 }), n),
       c = new THREE.Color();
     for (let i = 0; i < n; i++) {
       let x, z;
@@ -491,9 +468,9 @@ export class World {
       n = { baja: 160, media: 320, alta: 520 }[save.settings.quality] ?? 320,
       g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
       c = new THREE.Color(),
-      paint = [0x7a3f22, 0x56606a, 0x3e4a4c, 0x8c8478, 0x9a6a2c, 0x34393f];
+      paint = [0x8a3a22, 0x3f5f7a, 0x3f5b4e, 0xa39a8a, 0xa8742c, 0x59626b];
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3));
-    const m = new THREE.InstancedMesh(g, solid({ seam: 0 }), n),
+    const m = new THREE.InstancedMesh(g, solid({ seam: 0, box: true }), n),
       put = (x, y, z, w, h, d, a, k) => {
         Q.setFromAxisAngle(UP, a);
         m.setMatrixAt(i, M.compose(P.set(x, y, z), Q, S.set(w, h, d)));
@@ -555,15 +532,17 @@ export class World {
       list[k].push({ x, z, s, rot });
     }
     for (const k of kinds) {
-      const b = new Builder();
-      KINDS[k].b(b);
-      const g = b.geos(),
-        L = list[k];
+      const L = list[k];
       if (!L.length) continue;
+      let g = KINDS[k].geo?.();
+      if (!g) {
+        const b = new Builder();
+        KINDS[k].b(b);
+        g = b.geos();
+      }
       const ms = [
-        new THREE.InstancedMesh(g.solid, LOOK.real ? solid(KINDS[k].look) : toon(), L.length),
+        new THREE.InstancedMesh(g.solid, g.mat || solid(KINDS[k].look), L.length),
       ];
-      if (!LOOK.real) ms.push(new THREE.InstancedMesh(g.ink, inkMat, L.length));
       if (g.glow) ms.push(new THREE.InstancedMesh(g.glow, glowMat, L.length));
       ms[0].castShadow = ms[0].receiveShadow = true;
       L.forEach((o, i) => {
@@ -611,7 +590,7 @@ export class World {
       ['Beta', 130, -40],
       ['Gamma', 10, 150],
     ].forEach(([name, x, z]) => {
-      const mat = LOOK.real ? solid({ seam: 0.6 }) : toon(),
+      const mat = solid({ seam: 0.6 }),
         b = new Builder()
           .loft(
             [
@@ -638,7 +617,7 @@ export class World {
             0x8b99a8,
             { axis: 'y' },
           )
-          .cyl(3.6, 3.6, 18, 0x4fe8ff, { p: [0, 18, 0], axis: 'y', glow: 1.15 }, 10);
+          .cyl(0.5, 0.5, 18, 0x9fb0bf, { p: [0, 18, 0], axis: 'y' }, 6);
       for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2 + 0.785;
         b.loft(
@@ -663,7 +642,9 @@ export class World {
       this.scene.add(g);
       const ring = new Builder().torus(8.6, 0.5, 0x4fe8ff, { glow: 1.3, r: [Math.PI / 2, 0, 0] }).build();
       ring.position.y = 18;
-      g.add(ring);
+      const core = plasma(3.6, 18, 0x36c8ff);
+      core.position.y = 18;
+      g.add(ring, core);
       this.objective(name, x, z, g, ring, mat);
     });
   }
@@ -830,6 +811,7 @@ export class World {
   }
   update(dt, focus) {
     this.sky.material.uniforms.t.value += dt;
+    CLOCK.value += dt;
     this.sky.position.copy(this.game.view.cam.position);
     this.sun.target.position.copy(focus).setY(0);
     this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 230);

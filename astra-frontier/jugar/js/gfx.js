@@ -538,6 +538,9 @@ const LENS = {
     'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float b; uniform vec2 o; varying vec2 u;
   void main(){ vec3 c=texture2D(tDiffuse,u).rgb;
+    // realce de bordes: recupera la nitidez que quitan el suavizado y el estirado a la pantalla. Se limita a los vecinos para no dejar halos
+    { vec2 p=1./vec2(textureSize(tDiffuse,0)); vec3 n=texture2D(tDiffuse,u+vec2(0.,p.y)).rgb,s=texture2D(tDiffuse,u-vec2(0.,p.y)).rgb,e=texture2D(tDiffuse,u+vec2(p.x,0.)).rgb,w=texture2D(tDiffuse,u-vec2(p.x,0.)).rgb;
+      c=clamp(c+(c-(n+s+e+w)*.25)*.55,min(c,min(min(n,s),min(e,w))),max(c,max(max(n,s),max(e,w)))); }
     #ifdef BLUR
     if(b>.004){ vec2 d=(u-o); float k=b*smoothstep(.2,.75,length(d)); if(k>.001){ float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); for(int i=0;i<7;i++) c+=min(texture2D(tDiffuse,u-d*k*(float(i)+j)/7.).rgb,vec3(3.)); c/=8.; } }
     #endif
@@ -626,9 +629,9 @@ export class View {
   quality() {
     const q = save.settings.quality;
     this.q = {
-      baja: { px: 0.8, mp: 0.9, sh: 0, bloom: false, ms: 2 },
-      media: { px: 1, mp: 1.7, sh: 1024, bloom: true, ms: 2 },
-      alta: { px: 1.5, mp: 2.6, sh: 2048, bloom: true, ms: 4, blur: true },
+      baja: { px: 0.8, mp: 1.1, sh: 0, bloom: false, ms: 2 },
+      media: { px: 1, mp: 2.2, sh: 1024, bloom: true, ms: 2 },
+      alta: { px: 1.5, mp: 3.3, sh: 2048, bloom: true, ms: 4, blur: true },
     }[q];
     this.scale = 1;
     this.r.shadowMap.enabled = !!this.q.sh;
@@ -639,7 +642,12 @@ export class View {
     this.pass = new RenderPass(this.scene, this.cam);
     this.comp.addPass(this.pass);
     this.bloom = this.q.bloom ? new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 1) : null; // la fuerza la fija tone()
-    if (this.bloom) this.comp.addPass(this.bloom);
+    if (this.bloom) {
+      // el resplandor es borroso de por sí: calcularlo a media resolución no se nota y ahorra relleno
+      const size = this.bloom.setSize;
+      this.bloom.setSize = (w, h) => size.call(this.bloom, w / 2, h / 2);
+      this.comp.addPass(this.bloom);
+    }
     this.lens = null;
     if (this.q.bloom) {
       this.lens = new ShaderPass(LENS);
@@ -659,7 +667,7 @@ export class View {
     const dpr = devicePixelRatio || 1,
       low = Math.min(dpr, 1.5) * (this.q.px === 1.5 ? 1 : this.q.px),
       full = dpr > 1.5 ? Math.max(low, Math.min(dpr, Math.sqrt((this.q.mp * 1e6) / (w * h)))) : low;
-    this.floor = low / full;
+    this.floor = Math.min(low / full, 0.8);
     this.r.setPixelRatio(full * Math.max(this.scale, this.floor));
     this.r.setSize(w, h, false);
     this.comp.setPixelRatio(this.r.getPixelRatio());
@@ -667,16 +675,16 @@ export class View {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
-  // Nitidez automática: si el equipo no llega a 50 cuadros por segundo, baja la resolución por pasos hasta el mínimo de la calidad.
+  // Nitidez automática: si el equipo no llega a 50 cuadros por segundo, baja la resolución lo que haga falta, hasta el mínimo de la calidad.
   // Cuenta el cuadro central de cada tanda, para que un tirón suelto no la baje. Solo baja: se vuelve a probar al empezar otra misión
   pace(dt) {
-    if (this.floor >= 1 || dt > 0.25) return;
+    if (dt > 0.25) return;
     const f = (this.times ||= []);
-    if (f.push(dt) < 90) return;
-    const mid = f.sort((a, b) => a - b)[45];
+    if (f.push(dt) < 75) return;
+    const mid = f.sort((a, b) => a - b)[37];
     f.length = 0;
     if (mid < 1 / 50 || this.scale <= this.floor) return;
-    this.scale = Math.max(this.floor, this.scale * 0.84);
+    this.scale = Math.max(this.floor, this.scale * Math.min(0.9, Math.max(0.6, Math.sqrt(1 / 56 / mid))));
     this.size();
   }
   fresh() {

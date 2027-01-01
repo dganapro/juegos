@@ -1,6 +1,7 @@
 // ESCENARIO: base lunar Selene-4. Regolito con cráteres, crestas de roca, módulos, puerto de evacuación y generadores del escudo.
 import * as THREE from 'three';
-import { AIR, Builder, FOG, toon, assemble } from './gfx.js';
+import { AIR, Builder, FOG, assemble } from './gfx.js';
+import { DUST, crag, grain, mountains, plasma, skylight, solid, stone } from './look.js';
 import { clamp, pick, rand, save, smooth } from './core.js';
 import { World } from './world.js';
 
@@ -29,32 +30,79 @@ function sky(scene) {
       vertexShader:
         'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 v; uniform float t; uniform vec3 sun; ${HASH}
+    float fb(vec2 p){ return vn(p)*.5+vn(p*2.1+5.)*.26+vn(p*4.4)*.14+vn(p*9.1+2.)*.07+vn(p*19.)*.03; }
     void main(){ vec3 d=normalize(v), an=abs(d); float s=max(0.,dot(d,sun));
       vec3 c=mix(vec3(.035,.045,.085),vec3(.006,.008,.02),smoothstep(0.,.5,d.y));
       // franja de la galaxia
       float band=1.-smoothstep(0.,.42,abs(dot(d,normalize(vec3(.5,.42,-.75))))); vec2 q=an.y>.6?d.xz/d.y:an.x>an.z?d.yz/d.x:d.xy/d.z;
       c+=vec3(.10,.09,.17)*band*(.35+.65*vn(d.xy*6.+d.z*4.))*smoothstep(-.02,.2,d.y);
       vec2 g=q*70., k=floor(g), f=fract(g)-.5; float h=h2(k+an.zx*0.+(an.y>.6?9.:an.x>an.z?31.:57.));
-      float star=step(.955-.03*band,h)*(1.-smoothstep(.05,.2,length(f-(vec2(h2(k+3.),h2(k+8.))-.5)*.5))); c+=star*mix(vec3(.6,.75,1.1),vec3(1.2,1.05,.8),h2(k+5.))*(.4+1.1*h2(k+1.));
+      float star=step(.955-.03*band,h)*(1.-smoothstep(.02,.11+.05*h2(k+2.),length(f-(vec2(h2(k+3.),h2(k+8.))-.5)*.5))); c+=star*mix(vec3(.6,.75,1.1),vec3(1.2,1.05,.8),h2(k+5.))*(.4+1.1*h2(k+1.));
       vec3 pc=normalize(vec3(.42,.36,-.83)); float a=dot(d,pc); vec3 r=normalize(cross(pc,vec3(0.,1.,0.))),u=cross(r,pc); vec2 e=vec2(dot(d,r),dot(d,u))/.17; float R=length(e);
       if(a>0.&&R<1.25){ vec3 n=vec3(e,sqrt(max(0.,1.-R*R))); float l=clamp(dot(n,normalize(vec3(-.8,.35,.45))),0.,1.);
-        vec2 w=e*2.6+n.z*.6; float land=smoothstep(.52,.58,vn(w*1.3+4.)*.65+vn(w*3.7)*.35), cl=smoothstep(.5,.7,vn(w*vec2(1.6,3.4)+vec2(t*.004,0.))*.6+vn(w*6.)*.4);
-        vec3 o=mix(vec3(.05,.24,.55),vec3(.34,.42,.24),land); o=mix(o,vec3(.95,.97,1.),cl*.85); o=mix(o,vec3(.35,.65,1.1),pow(1.-n.z,3.)*.8);
-        c=mix(c,o*(.03+1.15*smoothstep(.02,.6,l)),1.-smoothstep(.985,1.01,R)); c+=vec3(.12,.32,.7)*(1.-smoothstep(1.,1.16,R))*step(1.,R)*(.3+.7*(1.-smoothstep(-.4,.7,e.x))); }
+        vec2 w=e*(1.5+.7*(1.-n.z))+vec2(3.1,1.7); float land=smoothstep(.5,.55,fb(w*1.15+2.)), dry=fb(w*3.+9.); vec2 wc=w*vec2(1.5,2.6)+vec2(t*.003,0.); wc+=(fb(wc*.8)-.5)*2.2; float cl=smoothstep(.46,.74,fb(wc*1.5+5.));
+        vec3 o=mix(vec3(.018,.07,.2),mix(vec3(.09,.15,.06),vec3(.38,.29,.17),smoothstep(.4,.62,dry)),land); o=mix(o,vec3(.86,.88,.9),max(cl*.92,smoothstep(.8,.9,abs(e.y)+dry*.12))); o=mix(o,vec3(.25,.5,.95),pow(1.-n.z,3.)*.7);
+        c=mix(c,o*(.03+1.15*smoothstep(.02,.6,l)),1.-smoothstep(.985,1.01,R)); c+=vec3(.1,.28,.62)*pow(1.-smoothstep(1.,1.1,R),2.)*step(1.,R)*(.3+.7*(1.-smoothstep(-.4,.7,e.x))); }
       c+=vec3(1.,.95,.85)*pow(s,220.)*.5; c=mix(c,vec3(3.6,3.5,3.2),smoothstep(.9991,.9995,s)); gl_FragColor=vec4(c,1.); }`,
     }),
   );
-  m.renderOrder = -10;
+  m.renderOrder = 10; // al final de lo opaco: solo se calcula el cielo que queda a la vista
   m.frustumCulled = false;
   scene.add(m);
   return m;
 }
 
-// cráteres dibujados en el sombreador: el suelo sigue siendo plano para andar y chocar
-function craters(m) {
-  m.defines = { ...m.defines, LAYERS: { baja: 1, media: 2, alta: 3 }[save.settings.quality] ?? 2 };
+// cráteres ya calculados en una textura que se repite: rg, pendiente del terreno; b, claridad (fondo oscuro, borde de roca fresca).
+// Una lectura por capa en lugar de recorrer los nueve vecinos en cada píxel
+let pits;
+function craters() {
+  if (pits) return pits;
+  const n = 1024,
+    C = 7, // cráteres por lado antes de repetir
+    d = new Uint8Array(n * n * 4),
+    sum = new Float32Array(n * n * 3),
+    u = (a, b, x) => smooth(clamp((x - a) / (b - a)));
+  let s = 9;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let c = 0; c < C * C; c++) {
+    const h = rnd(),
+      cx = ((c % C) + 0.25 + 0.5 * rnd()) * (n / C),
+      cy = (Math.floor(c / C) + 0.25 + 0.5 * rnd()) * (n / C),
+      age = 0.45 + 0.55 * rnd();
+    if (h < 0.4) continue;
+    const R = (0.14 + 0.32 * (h - 0.4)) * (n / C),
+      E = Math.ceil(R * 1.7);
+    for (let y = -E; y <= E; y++)
+      for (let x = -E; x <= E; x++) {
+        const l = Math.hypot(x, y),
+          r = l / R;
+        if (r > 1.7) continue;
+        const bowl = u(0.25, 0.85, r) * (1 - u(0.88, 1, r)),
+          rim = u(0.95, 1.04, r) * (1 - u(1.06, 1.7, r)),
+          k = ((bowl * 0.85 - rim * 0.42) * age) / Math.max(l, 1e-3),
+          i = (((Math.round(cy) + y + n) % n) * n + ((Math.round(cx) + x + n) % n)) * 3;
+        sum[i] += x * k;
+        sum[i + 1] += y * k;
+        sum[i + 2] += (rim * 0.2 - (1 - u(0.5, 0.95, r)) * 0.14) * age;
+      }
+  }
+  for (let i = 0; i < n * n; i++) d.set([127.5 + sum[i * 3] * 63.7, 127.5 + sum[i * 3 + 1] * 63.7, 127.5 + sum[i * 3 + 2] * 255, 255], i * 4);
+  pits = new THREE.DataTexture(d, n, n);
+  pits.wrapS = pits.wrapT = THREE.RepeatWrapping;
+  pits.magFilter = THREE.LinearFilter;
+  pits.minFilter = THREE.LinearMipmapLinearFilter;
+  pits.generateMipmaps = true;
+  pits.anisotropy = 4;
+  pits.needsUpdate = true;
+  return pits;
+}
+// el suelo sigue siendo plano para andar y chocar, pero la luz lo ve con relieve
+function regolith() {
+  const m = new THREE.MeshLambertMaterial({ emissive: 0xffffff });
+  m.defines = { LAYERS: { baja: 1, media: 2, alta: 3 }[save.settings.quality] ?? 2 };
   m.onBeforeCompile = (s) => {
-    s.uniforms.sunXZ = { value: new THREE.Vector2(SUN.x, SUN.z).normalize() };
+    s.uniforms.uGrain = { value: grain() };
+    s.uniforms.uPits = { value: craters() };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
@@ -62,51 +110,35 @@ function craters(m) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec2 vW; uniform vec2 sunXZ; ${HASH}
-// luz de una capa de cráteres: pared al sol, pared en sombra y borde claro
-float pit(vec2 p,float size,float seed){ vec2 g=p/size,i=floor(g); float o=0.;
-  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=i+vec2(x,y); float h=h2(c+seed); if(h<.45) continue;
-    vec2 d=g-c-.25-.5*vec2(h2(c+seed+3.),h2(c+seed+7.)); float r=length(d)/(.16+.3*(h-.45)); if(r>1.5) continue;
-    float side=dot(d,sunXZ)/max(length(d),1e-3), bowl=smoothstep(.45,.85,r)*(1.-smoothstep(.9,1.,r)), rim=smoothstep(.9,1.02,r)*(1.-smoothstep(1.05,1.5,r));
-    o+=-side*bowl*.62+side*rim*.34-(1.-smoothstep(.5,.95,r))*.07; } return o; }`,
+varying vec2 vW; uniform sampler2D uGrain,uPits; vec2 slope; float pad; ${HASH}
+vec3 pit(vec2 p){ vec3 t=texture2D(uPits,p).xyz-.5; return vec3(t.xy*2.9,t.z*1.25); }`,
       )
       .replace(
         '#include <map_fragment>',
-        `float D=length(vW), k=pit(vW,150.,1.);
+        `float eye=distance(vW,cameraPosition.xz); vec2 wob=(texture2D(uGrain,vW/90.).rg-.5)*9.; vec3 k=pit((vW+wob)/1050.);
 #if LAYERS > 1
-k+=pit(vW,47.,20.)*.8;
+k+=pit(mat2(.8,.6,-.6,.8)*(vW+wob*.4)/329.+.37)*.85;
 #endif
 #if LAYERS > 2
-k+=pit(vW,13.,40.)*.6*(1.-smoothstep(140.,320.,distance(vW,cameraPosition.xz)));
+k+=pit(mat2(.6,-.8,.8,.6)*vW/91.+.71)*.7*(1.-smoothstep(140.,320.,eye));
 #endif
-float dirt=vn(vW*.013)*.6+vn(vW*.06)*.25+vn(vW*.8)*.15;
-diffuseColor.rgb=vec3(.40,.41,.45)*(.72+.5*dirt)*(1.+k);
+vec4 t0=texture2D(uGrain,vW/3.1), t1=texture2D(uGrain,mat2(.8,.6,-.6,.8)*vW/17.), t2=texture2D(uGrain,vW/130.), t3=texture2D(uGrain,vW/620.+.4);
+float near=1.-smoothstep(20.,160.,eye);
+diffuseColor.rgb=mix(vec3(.17,.168,.17),vec3(.34,.335,.33),smoothstep(.3,.75,t3.a*.5+t2.a*.35+t1.a*.15))*(.84+.3*t0.a*near+.16*t1.a)*(1.+k.z);
+slope=k.xy+(t1.xy-.5)*.34+(t0.xy-.5)*.5*near+(t2.xy-.5)*.3;
 // explanada del puerto: losas y balizas
-vec2 q=vW-vec2(${PORT[0]}.,${PORT[1]}.); float pr=length(q), pad=1.-smoothstep(58.,60.,pr+vn(vW*.2)*5.); vec2 f=abs(fract(q/11.)-.5);
-vec3 slab=vec3(.27,.30,.36)*(.85+.25*h2(floor(q/11.)))*(1.-.45*step(.47,max(f.x,f.y))); slab=mix(slab,vec3(.85,.42,.14),step(abs(pr-46.),.7));
-diffuseColor.rgb=mix(diffuseColor.rgb,slab,pad);`,
-      );
+vec2 q=vW-vec2(${PORT[0]}.,${PORT[1]}.); float pr=length(q); pad=1.-smoothstep(56.,61.,pr+t1.a*9.); vec2 f=abs(fract(q/11.)-.5)*11.; float gap=5.5-max(f.x,f.y), fw=fwidth(q.x)+fwidth(q.y);
+vec3 slab=vec3(.2,.205,.215)*(.8+.3*h2(floor(q/11.)))*(.7+.35*t1.a+.25*t2.a)*mix(.45,1.,smoothstep(.05,.14+fw,gap)); slab=mix(slab,vec3(.62,.27,.07)*(.55+.6*t1.a),1.-smoothstep(.6,.7+fw,abs(pr-46.)));
+slab=mix(slab,diffuseColor.rgb,smoothstep(.58,.72,t2.a*.6+t1.a*.4)*.7);
+diffuseColor.rgb=mix(diffuseColor.rgb,slab,pad); slope*=mix(1.,.08,pad);`,
+      )
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(normalize(vec3(-slope.x,1.,-slope.y)),0.)).xyz);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*vec3(.1,.115,.16);');
   };
+  return m;
 }
 
-// h: altura. solid: roca que no se rompe
-const rock = (b, w, d, h, seed) => {
-  const n = 5;
-  for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) / n - 0.5,
-      k = 1 - Math.abs(u) * 0.9,
-      j = Math.sin(seed + i * 2.7);
-    b.loft(
-      [
-        [-1, (w / n) * 1.7, d * k],
-        [h * k * 0.55, (w / n) * 1.45, d * k * 0.72, j * 1.2, j],
-        [h * k * (0.92 + j * 0.08), (w / n) * 0.7, d * k * 0.3, -j * 1.5, j * 1.4],
-      ],
-      i % 2 ? 0x74757f : 0x82838c,
-      { p: [u * w, 0, 0], r: [0, j * 0.16, 0], axis: 'y', c: 0.34 },
-    );
-  }
-};
+const ROCK = { height: 190, step: 0, strata: 0, sky: [0.1, 0.115, 0.16], low: [0.13, 0.13, 0.135], high: [0.27, 0.265, 0.26], top: [0.33, 0.325, 0.32] };
 const windows = (b, w, d, y) => {
   for (const s of [1, -1])
     b.loft(
@@ -119,9 +151,11 @@ const windows = (b, w, d, y) => {
     );
 };
 const KIND = {
-  cresta: { w: 66, d: 20, h: 17, solid: true, b: (b) => rock(b, 66, 24, 18, 1) },
-  risco: { w: 30, d: 24, h: 25, solid: true, b: (b) => rock(b, 30, 28, 27, 4) },
+  // solid: roca que no se rompe
+  cresta: { w: 66, d: 20, h: 17, solid: true, geo: () => ({ solid: crag(80, 36, 27, 1), mat: stone({ ...ROCK, scale: 0.2 }) }) },
+  risco: { w: 30, d: 24, h: 25, solid: true, geo: () => ({ solid: crag(44, 40, 42, 4), mat: stone({ ...ROCK, scale: 0.2 }) }) },
   modulo: {
+    look: { seam: 0.8 },
     w: 30,
     d: 16,
     h: 13,
@@ -149,6 +183,7 @@ const KIND = {
     },
   },
   tanque: {
+    look: { seam: 0.7 },
     w: 17,
     d: 17,
     h: 19,
@@ -173,6 +208,7 @@ const KIND = {
     },
   },
   plato: {
+    look: { seam: 0.5 },
     w: 16,
     d: 16,
     h: 27,
@@ -198,6 +234,7 @@ const KIND = {
         .ball(0.9, 0xff5040, { p: [0, 24.5, -4], glow: 2 }),
   },
   hangar: {
+    look: { seam: 0.9 },
     w: 34,
     d: 26,
     h: 17,
@@ -233,7 +270,6 @@ const KIND = {
 };
 
 export class MoonWorld extends World {
-  static real = false;
   build() {
     const { scene, game } = this;
     this.arena = 520;
@@ -250,13 +286,12 @@ export class MoonWorld extends World {
     this.sky = sky(scene);
     scene.fog = new THREE.Fog(FOG, 420, 2300); // sin aire: solo apaga el borde lejano
     this.light(game.view.q.sh);
-    const gm = new THREE.MeshToonMaterial({ gradientMap: toon().gradientMap }),
-      gr = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600), gm);
-    craters(gm);
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600), regolith());
     gr.rotation.x = -Math.PI / 2;
     gr.receiveShadow = true;
     scene.add(gr);
-    this.rim();
+    // borde del gran cráter que encierra la base, fuera de la zona de combate
+    scene.add(mountains(ROCK));
     this.city({
       kinds: KIND,
       count: 58,
@@ -271,8 +306,11 @@ export class MoonWorld extends World {
   light(shadow) {
     const s = this.scene;
     // la luz que devuelve el regolito evita que las sombras se coman a los enemigos
-    s.add(new THREE.HemisphereLight(0x93a6cc, 0x77778a, 0.95));
-    const sun = (this.sun = new THREE.DirectionalLight(0xfff6e8, 3.3));
+    s.environment = skylight('selene', this.game.view.r, this.sky, 0x8c8c90);
+    s.environmentIntensity = 0.9;
+    DUST.setRGB(0.3, 0.3, 0.31);
+    s.add(new THREE.HemisphereLight(0x93a6cc, 0x8a8a94, 0.8));
+    const sun = (this.sun = new THREE.DirectionalLight(0xfff6e8, 5));
     if (shadow) {
       sun.castShadow = true;
       sun.shadow.mapSize.set(shadow, shadow);
@@ -282,37 +320,12 @@ export class MoonWorld extends World {
       c.near = 10;
       c.far = 480;
       sun.shadow.bias = -0.0006;
-      sun.shadow.normalBias = 0.6;
+      sun.shadow.normalBias = 0.3;
+      sun.shadow.radius = 1.6;
     }
-    const rim = new THREE.DirectionalLight(0x6fa4ff, 0.8); // luz de la Tierra
+    const rim = new THREE.DirectionalLight(0x6fa4ff, 0.45); // luz de la Tierra
     rim.position.set(60, 60, -120);
     s.add(sun, sun.target, rim);
-  }
-  // borde del gran cráter que encierra la base: aquí sí hay relieve, fuera de la zona de combate
-  rim() {
-    const N = 120,
-      K = 8,
-      g = new THREE.PlaneGeometry(1, 1, N, K),
-      p = g.attributes.position,
-      c = [],
-      a = new THREE.Color(0x4f515c),
-      b = new THREE.Color(0x9a9ba4),
-      k = new THREE.Color();
-    const n = (x, s) => Math.sin(x * 4 + s) * 0.5 + Math.sin(x * 9 + s * 2) * 0.3 + Math.sin(x * 23 + s) * 0.2;
-    for (let i = 0; i < p.count; i++) {
-      const col = i % (N + 1),
-        u = ((col % N) / N) * 6.2832, // la última columna repite la primera: sin costura
-        v = Math.floor(i / (N + 1)) / K,
-        r = 610 + v * 430,
-        h = Math.sin(Math.min(1, v * 1.35) * Math.PI * 0.62) * (105 + 42 * n(u, 2) + 16 * Math.sin(u * 37 + v * 11));
-      p.setXYZ(i, Math.cos(u) * r, v ? Math.max(-2, h) : -4, Math.sin(u) * r);
-      k.lerpColors(a, b, clamp(h / 130));
-      c.push(k.r, k.g, k.b);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const f = g.toNonIndexed();
-    f.computeVertexNormals();
-    this.scene.add(new THREE.Mesh(f, toon({ side: THREE.DoubleSide })));
   }
   // puerto: la cúpula aguanta mientras quede un generador
   port() {
@@ -363,7 +376,7 @@ export class MoonWorld extends World {
           'varying vec3 n,e,w; void main(){ w=position; vec4 m=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); e=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
         fragmentShader: `varying vec3 n,e,w; uniform float t,k; void main(){ float f=pow(1.-abs(dot(n,e)),2.4);
           float a=atan(w.z,w.x)*9., b=w.y*.42; float grid=smoothstep(.93,1.,max(abs(sin(a+floor(b)*1.57)),abs(sin(b*3.1416)))); float s=smoothstep(.96,1.,sin(w.y*.16-t*1.6));
-          gl_FragColor=vec4(vec3(.25,.75,1.1)*(f*.85+grid*.16+s*.22+.03)*k,1.); }`,
+          gl_FragColor=vec4(vec3(.25,.75,1.1)*(f*.7+grid*.05*(.3+f)+s*.1+.012)*k,1.); }`,
       }),
     );
     this.dome.position.set(x, 0, z);
@@ -372,7 +385,7 @@ export class MoonWorld extends World {
   }
   generators() {
     for (const [name, x, z] of GENERATORS) {
-      const mat = toon(),
+      const mat = solid({ seam: 0.6 }),
         b = new Builder()
           .loft(
             [
@@ -390,7 +403,6 @@ export class MoonWorld extends World {
             0xcfd3d6,
             { axis: 'y' },
           )
-          .cyl(2.6, 2.6, 16, 0x6fd4ff, { p: [0, 21, 0], axis: 'y', glow: 1.25 }, 10)
           .ball(4.4, 0x9fe6ff, { p: [0, 31, 0], glow: 1.35 }, 2);
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * 6.2832 + 0.5;
@@ -416,7 +428,9 @@ export class MoonWorld extends World {
       this.scene.add(g);
       const ring = new Builder().torus(8, 0.5, 0x6fd4ff, { glow: 1.3, r: [Math.PI / 2, 0, 0] }).build();
       ring.position.y = 18;
-      g.add(ring);
+      const core = plasma(2.6, 16, 0x3fb4ff);
+      core.position.y = 21;
+      g.add(ring, core);
       this.objective(name, x, z, g, ring, mat);
     }
   }

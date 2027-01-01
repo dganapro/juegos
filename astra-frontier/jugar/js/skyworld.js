@@ -1,7 +1,8 @@
 // ESCENARIO: Puerto Cénit, sobre un mar de nubes. Plataformas para aterrizar, transportes que defender y cúmulos donde esconderse.
 import * as THREE from 'three';
-import { AIR, Builder, FOG, toon, assemble } from './gfx.js';
-import { rand } from './core.js';
+import { AIR, Builder, FOG, assemble } from './gfx.js';
+import { CLOCK, DUST, clouds, grain, skylight, solid } from './look.js';
+import { rand, save } from './core.js';
 import { World } from './world.js';
 import { OBJECTIVE } from './data.js';
 import { play } from './audio.js';
@@ -9,13 +10,9 @@ import { play } from './audio.js';
 const V = new THREE.Vector3();
 const M = new THREE.Matrix4();
 const SUN = new THREE.Vector3(-0.52, 0.3, -0.8).normalize();
-const HAZE = 0xe0a27c;
+const HAZE = 0xe3b394;
 const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
-// tres tonos planos, como en una celda pintada
-const SHADE = (bias) => `vec3 shade(vec3 n){ float l=dot(n,sun)*.62+n.y*.3+${bias.toFixed(2)}; vec3 a=vec3(.2,.21,.36),b=vec3(.6,.42,.45),c=vec3(.98,.78,.6);
-  return mix(mix(a,b,smoothstep(.2,.25,l)),c,smoothstep(.5,.55,l)); }`;
-
 function skyDome(scene) {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(2200, 32, 20),
@@ -27,24 +24,23 @@ function skyDome(scene) {
       vertexShader:
         'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec3 v; uniform float t; uniform vec3 sun,haze; ${NOISE}
+      float fb(vec2 p){ return n2(p)*.5+n2(p*2.1+5.)*.27+n2(p*4.3)*.15+n2(p*8.9+2.)*.08; }
       void main(){ vec3 d=normalize(v); float y=max(d.y,0.); float s=max(0.,dot(d,sun));
-        vec3 c=mix(haze,vec3(.2,.38,.5),smoothstep(0.,.24,y)); c=mix(c,vec3(.035,.12,.3),smoothstep(.16,.75,y));
-        c+=vec3(.5,.26,.08)*pow(s,9.)*.55;
-        // cirros altos, estirados por el viento
-        vec2 q=d.xz/(d.y+.12); float k=n2(vec2(q.x*1.3+q.y*.6,q.y*7.)+t*.006)*.65+n2(vec2(q.x*4.,q.y*19.))*.35;
-        c=mix(c,vec3(.98,.74,.58),smoothstep(.6,.64,k)*smoothstep(.1,.28,y)*smoothstep(.85,.4,y)*.5);
-        float D=acos(clamp(dot(d,sun),-1.,1.)); c=mix(c,vec3(1.35,1.12,.8),smoothstep(.062,.058,D));
-        gl_FragColor=vec4(c,1.); }`,
+        vec3 c=mix(haze,vec3(.42,.52,.62),smoothstep(0.,.2,y)); c=mix(c,vec3(.085,.2,.42),smoothstep(.1,.75,y));
+        c+=vec3(1.,.55,.25)*pow(s,6.)*.3+vec3(1.,.8,.55)*pow(s,70.)*.6;
+        // cirros altos: velo fino, peinado por el viento
+        if(d.y>.02){ vec2 q=d.xz/(d.y+.16); q=vec2(q.x*.9+q.y*.35,q.y*2.6-q.x*.5)+t*.004; float k=fb(q+fb(q*.6)*1.3), m=smoothstep(.45,.8,k)*smoothstep(.03,.22,y);
+          c=mix(c,vec3(1.05,.9,.78)+vec3(.5,.28,.1)*pow(s,5.),m*.55); }
+        c=mix(c,vec3(7.,6.7,6.2),smoothstep(.9991,.9996,s)); gl_FragColor=vec4(c,1.); }`,
     }),
   );
-  m.renderOrder = -10;
+  m.renderOrder = 10; // al final de lo opaco: solo se calcula el cielo que queda a la vista
   m.frustumCulled = false;
   scene.add(m);
   return m;
 }
 
 export class SkyWorld extends World {
-  static real = false;
   build() {
     const { scene, game } = this;
     this.arena = 620;
@@ -69,8 +65,11 @@ export class SkyWorld extends World {
   }
   light(shadow) {
     const s = this.scene;
-    s.add(new THREE.HemisphereLight(0xbcd8f5, 0x9a6f78, 1.25));
-    const sun = (this.sun = new THREE.DirectionalLight(0xffdcb0, 2.7));
+    s.environment = skylight('cenit', this.game.view.r, this.sky, 0xa98d80);
+    s.environmentIntensity = 1;
+    DUST.setRGB(0.3, 0.3, 0.32);
+    s.add(new THREE.HemisphereLight(0xbcd8f5, 0xd8b09a, 0.35));
+    const sun = (this.sun = new THREE.DirectionalLight(0xffd2a0, 4.6));
     if (shadow) {
       sun.castShadow = true;
       sun.shadow.mapSize.set(shadow, shadow);
@@ -80,25 +79,33 @@ export class SkyWorld extends World {
       c.near = 10;
       c.far = 480;
       sun.shadow.bias = -0.0006;
-      sun.shadow.normalBias = 0.6;
+      sun.shadow.normalBias = 0.3;
+      sun.shadow.radius = 1.6;
     }
-    const rim = new THREE.DirectionalLight(0x6fb4ff, 0.9);
+    const rim = new THREE.DirectionalLight(0x6fb4ff, 0.3);
     rim.position.set(80, 40, 120);
     s.add(sun, sun.target, rim);
   }
-  // mar de nubes: una malla ondulada con los tonos del amanecer
+  // mar de nubes: una malla ondulada; el detalle fino sale de la textura de relieve, que es más barata que calcular ruido por píxel
   sea() {
     const m = (this.seaMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(4200, 4200, 150, 150).rotateX(-Math.PI / 2),
       new THREE.ShaderMaterial({
-        uniforms: { t: this.time, sun: { value: SUN }, haze: { value: new THREE.Color(HAZE) } },
-        vertexShader: `uniform float t; varying vec3 w; ${NOISE}
-        void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=p.xz*.0105+vec2(t*.012,0.); float r=n2(q)*.62+n2(q*2.3)*.38;
-          p.y+=(r-.62)*52.; w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
-        fragmentShader: `uniform float t; uniform vec3 sun,haze; varying vec3 w; ${NOISE} ${SHADE(0.08)}
-        float H(vec2 p){ vec2 q=p*.0105+vec2(t*.012,0.); return (n2(q)*.62+n2(q*2.3)*.38)*52.+n2(p*.055+t*.03)*7.+n2(p*.13)*2.6; }
-        void main(){ float e=3.; float a=H(w.xz); vec3 n=normalize(vec3(a-H(w.xz+vec2(e,0.)),e*1.15,a-H(w.xz+vec2(0.,e))));
-          float d=distance(w,cameraPosition); vec3 c=mix(shade(n),vec3(.84,.6,.51),smoothstep(300.,900.,d)*.6); gl_FragColor=vec4(mix(c,haze,smoothstep(500.,1750.,d)),1.); }`,
+        uniforms: { t: this.time, sun: { value: SUN }, haze: { value: new THREE.Color(HAZE) }, uGrain: { value: grain() } },
+        vertexShader: `uniform float t; varying vec3 w; varying float h; varying vec2 g; ${NOISE}
+        float B(vec2 q){ return n2(q)*.62+n2(q*2.3)*.38; }
+        void main(){ vec4 p=modelMatrix*vec4(position,1.); vec2 q=p.xz*.0105+vec2(t*.012,0.); h=B(q); g=vec2(h-B(q+vec2(.06,0.)),h-B(q+vec2(0.,.06)))*6.8;
+          p.y+=(h-.62)*52.; w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
+        fragmentShader: `uniform float t; uniform vec3 sun,haze; uniform sampler2D uGrain; varying vec3 w; varying float h; varying vec2 g;
+        void main(){ vec2 m=w.xz+vec2(t*3.,0.); float d=distance(w,cameraPosition);
+          float f1=texture2D(uGrain,m/190.).a, f2=texture2D(uGrain,m/71.+.3).a, f3=texture2D(uGrain,m/23.).a, k=f1*.55+f2*.3+f3*.15*(1.-smoothstep(150.,600.,d));
+          vec2 o=sun.xz*9.;
+          float s1=texture2D(uGrain,(m+o)/190.).a*.55+texture2D(uGrain,(m+o*.5)/71.+.3).a*.3+f3*.15;
+          vec3 n=normalize(vec3(g.x,1.,g.y)); float l=clamp(dot(n,sun)*.75+.16+(h-.5)*.7+(k-.5)*.5+(k-s1)*2.2,0.,1.);
+          vec3 c=mix(vec3(.36,.37,.47),vec3(.66,.56,.56),smoothstep(0.,.5,l)); c=mix(c,vec3(1.12,.92,.74),smoothstep(.35,1.,l));
+          vec3 v=normalize(w-cameraPosition); float s=max(0.,dot(v,sun)); c+=vec3(1.,.6,.3)*pow(s,5.)*.35;
+          // el borde se funde con el mismo resplandor del cielo
+          vec3 air=haze+vec3(1.,.55,.25)*pow(s,6.)*.3+vec3(1.,.8,.55)*pow(s,70.)*.6; gl_FragColor=vec4(mix(c,air,smoothstep(250.,1700.,d)),1.); }`,
       }),
     ));
     m.frustumCulled = false;
@@ -136,22 +143,26 @@ export class SkyWorld extends World {
           r * rand(0.4, 0.6),
         ]);
     }
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { t: this.time, sun: { value: SUN }, haze: { value: new THREE.Color(HAZE) } },
-      vertexShader: `uniform float t; varying vec3 n,w; varying float b; ${NOISE}
-      void main(){ vec3 c=instanceMatrix[3].xyz; float s=length(instanceMatrix[0].xyz); vec3 p=normalize(position); vec3 q=p*2.2+c*.07;
-        float k=n2(q.xy+q.z+t*.05)+n2(q.yz*1.9-t*.04)*.5; p*=1.+(k-.7)*.24; p.y*=p.y<0.?.6:1.; n=normalize(normalize(position)+vec3(k-.7)*.35); b=p.y;
-        w=c+p*s; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-      // se abre en trama al acercarse la cámara para no tapar el combate
-      fragmentShader: `uniform vec3 sun,haze; varying vec3 n,w; varying float b; ${SHADE(0.22)}
-      void main(){ float d=distance(w,cameraPosition); vec2 g=floor(mod(gl_FragCoord.xy,4.)); float dt=fract((g.x*5.+g.y*7.)*.0625+.03);
-        float open=smoothstep(12.,62.,d)*.92+.1; if(dt>open) discard;
-        vec3 c=shade(normalize(n))*(b<-.2?.93:1.); gl_FragColor=vec4(mix(c,haze,smoothstep(350.,1500.,d)*.8),1.); }`,
+    // cada bulto se reparte en copos blandos. Serie propia: el decorado no cambia el azar de la partida
+    let s = 23;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647,
+      each = { baja: 1, media: 2, alta: 4 }[save.settings.quality] ?? 2,
+      rows = [];
+    puffs.forEach(([x, y, z, r], i) => {
+      const c = this.clouds[Math.floor(i / 15)];
+      for (let k = 0; k < each; k++) {
+        V.set(rnd() - 0.5, (rnd() - 0.4) * 0.8, rnd() - 0.5).normalize().multiplyScalar(each < 2 ? 0 : r * 0.55);
+        V.x += x;
+        V.y += y;
+        V.z += z;
+        const up = (V.y - c.y) / c.r,
+          side = ((V.x - c.x) * SUN.x + (V.y - c.y) * SUN.y + (V.z - c.z) * SUN.z) / (c.r * 1.3);
+        rows.push([V.x, Math.max(V.y, c.y - c.r * 0.5), V.z, r * (each < 2 ? 1.25 : 0.75 + rnd() * 0.4), Math.max(0, Math.min(1, up * 0.6 + 0.4)), Math.max(-1, Math.min(1, side)), rnd()]);
+      }
     });
-    const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 4), mat, puffs.length);
-    puffs.forEach(([x, y, z, r], i) => im.setMatrixAt(i, M.makeScale(r, r, r).setPosition(x, y, z)));
-    im.frustumCulled = false;
-    this.scene.add(im);
+    this.puffs = clouds(rows, { sun: SUN, lit: [1.18, 1.0, 0.84], shade: [0.52, 0.51, 0.6], haze: new THREE.Color(HAZE), far: 1700 });
+    this.puffs.sort(this.start);
+    this.scene.add(this.puffs);
   }
   cover(p) {
     for (const c of this.clouds) {
@@ -219,7 +230,7 @@ export class SkyWorld extends World {
         10,
       );
     const g = b.geos(),
-      mat = toon();
+      mat = solid({ seam: 0.8 });
     for (const [x, y, z] of DECKS) {
       const o = assemble(g, mat);
       o.position.set(x, y, z);
@@ -230,7 +241,7 @@ export class SkyWorld extends World {
   }
   transports() {
     SHIPS.forEach(([name, x, y, z, yaw]) => {
-      const mat = toon(),
+      const mat = solid({ seam: 0.8, metalness: 0.3, roughness: 0.55 }),
         b = new Builder();
       // casco ancho de carga, puente a popa y cuatro góndolas
       b.loft(
@@ -344,6 +355,8 @@ export class SkyWorld extends World {
   }
   update(dt, focus) {
     this.time.value += dt;
+    CLOCK.value += dt;
+    this.puffs.sort(this.game.view.cam.position, dt);
     this.sky.material.uniforms.t.value += dt;
     this.sky.position.copy(this.game.view.cam.position);
     this.sun.target.position.copy(focus);

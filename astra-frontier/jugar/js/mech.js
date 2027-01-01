@@ -233,7 +233,8 @@ export class AstraModel {
     const g = painted(A, paint);
     const add = (geo, mat) => {
       const m = new THREE.SkinnedMesh(geo, mat);
-      m.frustumCulled = false;
+      // esfera fija que cubre alas y armas en cualquier postura: un robot fuera de cuadro no se dibuja
+      m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 24);
       m.bind(skeleton, new THREE.Matrix4());
       this.root.add(m);
       return m;
