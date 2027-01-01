@@ -5,8 +5,8 @@
   // Para Android, solo el APK con la clave definitiva: el de prueba no se puede actualizar a él.
   const GETS = [
     { name: 'Navegador', text: 'Versión 0.16.0. Ábrelo en Chrome o Edge y empieza a jugar, sin instalar nada.', url: GAME, label: 'Jugar en línea', note: 'La primera vez descarga el juego. Después también abre sin conexión.' },
-    { name: 'Windows', text: 'Versión 0.15.1. Se instala sin permisos de administrador y se abre a pantalla completa.', url: 'descargas/Astra-Frontier-0.15.1-Windows.exe', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '12 MB', sha: '119e2eaa2687f226937dab702e85411d735ba131308a7dd1140ddc3cb340c25f' },
-    { name: 'Android', text: 'Versión 0.15.1, para Android 8 o superior. Control táctil en pruebas.', url: 'descargas/Astra-Frontier-0.15.1-Android.apk', label: 'Descargar APK', note: 'No viene de Google Play: Android te pedirá permitir la instalación desde el navegador, y Play Protect puede avisar.', size: '32 MB', sha: '5eb36f695eb2591418df0c1b1700a721a73981be85d3febc48502507f29484ac' },
+    { name: 'Windows', text: 'Versión 0.16.0. Se instala sin permisos de administrador y se abre a pantalla completa.', url: 'descargas/Astra-Frontier-0.16.0-Windows.exe', label: 'Descargar para Windows', note: 'Windows puede avisar de que no conoce al autor. Pulsa «Más información» y «Ejecutar de todas formas».', size: '12 MB', sha: 'a890d1d1c6d43f8776a0894e4fd646903d07c51c6867b9a1a5d06c8a0425ca8c' },
+    { name: 'Android', text: 'Versión 0.16.0, para Android 8 o superior. Control táctil en pruebas.', url: 'descargas/Astra-Frontier-0.16.0-Android.apk', label: 'Descargar APK', note: 'No viene de Google Play: Android te pedirá permitir la instalación desde el navegador, y Play Protect puede avisar.', size: '32 MB', sha: '939bad39ba381c7fdbd296c813a3b1ff2d16151a1b6651bddcff79cdf61d124d' },
   ];
   const $ = (id) => document.getElementById(id);
   document.querySelectorAll('[data-play]').forEach((a) => (a.href = GAME));
